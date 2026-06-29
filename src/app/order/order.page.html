@@ -1,0 +1,88 @@
+<ion-content [fullscreen]="true">
+  <div class="order-root">
+
+    <!-- ── Confetti Particles ─────────────────────────────────── -->
+    <div class="confetti-field" aria-hidden="true">
+      <span class="dot dot-red"></span>
+      <span class="dot dot-yellow"></span>
+      <span class="dot dot-pink"></span>
+      <span class="dot dot-purple"></span>
+      <span class="dot dot-yellow2"></span>
+      <span class="dot dot-diamond"></span>
+    </div>
+
+    <!-- ── Hero Section ───────────────────────────────────────── -->
+    <div class="hero">
+      <!-- Success Circle -->
+      <div class="success-ring-wrap">
+        <div class="success-ring ring3"></div>
+        <div class="success-ring ring2"></div>
+        <div class="success-ring ring1"></div>
+        <div class="success-circle">
+          <ion-icon name="checkmark-outline" class="check-icon"></ion-icon>
+        </div>
+      </div>
+
+      <h1 class="success-title">Order Placed<br>Successfully! 🎉</h1>
+      <p class="success-sub">Your luxury curation is on its way to your doorstep.</p>
+    </div>
+
+    <!-- ── Right column (card + banner + actions + support) ───── -->
+    <div class="order-right">
+
+      <!-- ── Card Container ──────────────────────────────────── -->
+      <div class="content-card">
+        <div class="order-info-row">
+          <span class="info-label">ORDER ID</span>
+          <span class="info-val bold">#{{ orderId }}</span>
+        </div>
+        <div class="order-info-row">
+          <span class="info-label">DATE</span>
+          <span class="info-val">{{ orderDate }}</span>
+        </div>
+
+        <div class="thumb-row">
+          @for (item of orderPreview; track item) {
+            <div class="thumb">
+              <img [src]="item.image" [alt]="item.name" />
+            </div>
+          }
+          @if (extraItems > 0) {
+            <div class="thumb thumb-more">+{{ extraItems }}</div>
+          }
+          @if (orderPreview.length === 0) {
+            <div class="thumb thumb-fallback"></div>
+            <div class="thumb thumb-fallback"></div>
+            <div class="thumb thumb-fallback"></div>
+          }
+        </div>
+      </div>
+
+      <!-- ── Delivery Banner ──────────────────────────────────── -->
+      <div class="delivery-banner">
+        <ion-icon name="car-outline" class="delivery-icon"></ion-icon>
+        <div class="delivery-text">
+          <span class="delivery-label">ESTIMATED DELIVERY</span>
+          <span class="delivery-date">{{ delivery }}</span>
+        </div>
+      </div>
+
+      <!-- ── Actions ─────────────────────────────────────────── -->
+      <div class="actions">
+        <button class="btn-primary" (click)="trackOrder()">Track My Order</button>
+        <button class="btn-outline" (click)="continueShopping()">Continue Shopping</button>
+      </div>
+
+      <!-- ── Support ─────────────────────────────────────────── -->
+      <div class="support-section">
+        <p class="support-label">Need help with your order?</p>
+        <button class="support-btn" (click)="openSupport()">
+          <ion-icon name="chatbubble-outline"></ion-icon>
+          <span>Live Support Chat</span>
+        </button>
+      </div>
+
+    </div><!-- /order-right -->
+
+  </div>
+</ion-content>

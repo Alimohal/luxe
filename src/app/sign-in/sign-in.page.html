@@ -1,0 +1,439 @@
+<ion-content class="bg">
+
+  <div class="overlay"></div>
+
+  <div class="card" [formGroup]="form" [class.alert-open]="alert.visible()">
+
+    <div class="logo">
+      <ion-icon name="bag-handle" class="logo-icon"></ion-icon>
+      <h2 class="logo-text">LUXE</h2>
+    </div>
+
+    <p class="subtitle">
+      <i>Enter your credentials to access your curated <br> collection.</i>
+    </p>
+
+    <!-- EMAIL -->
+    <div class="input-container"
+         [class.active]="focusedField === 'email' || hasValue(email)"
+         [class.error]="emailError || emailFormatError">
+
+      <ion-icon name="mail-outline" class="left"></ion-icon>
+
+      <input
+        type="email"
+        formControlName="email"
+        (focus)="setFocus('email')"
+        (blur)="clearFocus()"
+      />
+
+      <label>Email Address</label>
+      <span class="underline"></span>
+    </div>
+
+    <!-- PASSWORD -->
+    <div class="input-container"
+         [class.active]="focusedField === 'password' || hasValue(password)"
+         [class.error]="passwordError">
+
+      <ion-icon name="lock-closed-outline" class="left"></ion-icon>
+
+      <input
+        [type]="showPassword ? 'text' : 'password'"
+        formControlName="password"
+        (focus)="setFocus('password')"
+        (blur)="clearFocus()"
+        (input)="checkStrength()"
+      />
+
+      <label>Password</label>
+
+      <ion-icon
+        [name]="showPassword ? 'eye-outline' : 'eye-off-outline'"
+        class="right"
+        (click)="togglePassword()">
+      </ion-icon>
+
+      <span class="underline"></span>
+    </div>
+
+    @if (password) {
+    <div class="pwd-conditions">
+      <div class="cond" [class.met]="condMinLength">
+        <span class="cond-dot"></span>
+        <span>8+ characters</span>
+      </div>
+      <div class="cond" [class.met]="condUppercase">
+        <span class="cond-dot"></span>
+        <span>Uppercase letter</span>
+      </div>
+      <div class="cond" [class.met]="condNumber">
+        <span class="cond-dot"></span>
+        <span>Number</span>
+      </div>
+      <div class="cond" [class.met]="condSpecial">
+        <span class="cond-dot"></span>
+        <span>Special character</span>
+      </div>
+    </div>
+    <div class="strength">
+      <div class="bars">
+        <span [class.active]="passwordStrengthValue >= 1"></span>
+        <span [class.active]="passwordStrengthValue >= 2"></span>
+        <span [class.active]="passwordStrengthValue >= 3"></span>
+        <span [class.active]="passwordStrengthValue >= 4"></span>
+      </div>
+      <p class="strength-text">{{ passwordStrength }}</p>
+    </div>
+    }
+
+    <div class="forgot" [class.forgot-sending]="forgotSending" (click)="forgotPassword()">
+      @if (forgotSending) {
+        Sending…
+      } @else {
+        Forgot Password?
+      }
+    </div>
+
+    <!-- SIGN IN BUTTON — looks like a normal full-width button until the
+         pointer actually reaches it while the form isn't valid yet, at
+         which point it shrinks and darts away -->
+    <div class="btn-dodge-zone">
+      <button
+        class="btn"
+        [appEvasive]="!isValidEmail || !password.trim()"
+        (click)="signIn()">Sign In</button>
+    </div>
+
+    <!-- OTP BUTTON -->
+    <button class="btn-otp"
+      [class.btn-otp-disabled]="!isValidEmail || otpSending"
+      (click)="sendOtp()">
+      @if (otpSending) {
+        <span class="otp-spinner"></span> Sending OTP…
+      } @else {
+        <ion-icon name="key-outline"></ion-icon> Login with OTP
+      }
+    </button>
+
+    <!-- OR DIVIDER -->
+    <div class="or">
+      <span></span>
+      <p>OR</p>
+      <span></span>
+    </div>
+
+    <!-- SOCIAL ICONS -->
+    <ul class="wrapper">
+      <li class="icon google" (click)="signInWithGoogle()">
+        <ion-icon name="logo-google"></ion-icon>
+      </li>
+
+      <li class="icon facebook" (click)="signInWithFacebook()">
+        <ion-icon name="logo-facebook"></ion-icon>
+      </li>
+
+      <li class="icon linkedin" (click)="signInWithLinkedIn()">
+        <ion-icon name="logo-linkedin"></ion-icon>
+      </li>
+
+      <li class="icon gmail">
+        <ion-icon name="mail-outline"></ion-icon>
+      </li>
+    </ul>
+
+    <!-- SIGN UP LINK -->
+    <p class="signup">
+      Don't have an account? <span (click)="goToSignUp()">Sign Up</span>
+    </p>
+
+  </div>
+
+</ion-content>
+
+@if (alert.visible()) {
+  @if (alert.type() === 'confirm' && alert.title() === 'Account Not Found') {
+    <div class="notfound-overlay" (click)="alert.cancel()">
+      <div class="notfound-modal" (click)="$event.stopPropagation()">
+
+        <!-- Animated icon -->
+        <div class="nf-icon-wrap">
+          <div class="nf-ring nf-ring-1"></div>
+          <div class="nf-ring nf-ring-2"></div>
+          <div class="nf-icon-core">
+            <ion-icon name="person-add-outline"></ion-icon>
+          </div>
+        </div>
+
+        <h3 class="nf-title">Account Not Found</h3>
+
+        <div class="nf-email-chip">
+          <ion-icon name="mail-outline"></ion-icon>
+          <span>{{ email.trim() }}</span>
+        </div>
+
+        <p class="nf-msg">No account exists with this email. Would you like to create one?</p>
+
+        <div class="nf-actions">
+          <button class="nf-cancel" (click)="alert.cancel()">
+            Cancel
+          </button>
+          <button class="nf-signup" (click)="alert.confirm()">
+            <ion-icon name="person-add-outline"></ion-icon>
+            Create Account
+          </button>
+        </div>
+
+        <p class="nf-hint">You'll be redirected to the sign-up page</p>
+      </div>
+    </div>
+  } @else if (alert.title() === 'Continue as Facebook') {
+    <div class="gca-backdrop" (click)="alert.cancel()">
+      <div class="gca-sheet" (click)="$event.stopPropagation()">
+
+        <div class="gca-handle"></div>
+
+        <div class="gca-brand-row">
+          <svg class="fca-logo" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" width="20" height="20">
+            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" fill="#1877F2"/>
+          </svg>
+          <span class="gca-brand-text">Sign in with Facebook</span>
+        </div>
+
+        <div class="gca-avatar-section">
+          <div class="gca-avatar-glow fca-glow"></div>
+          <div class="gca-avatar-wrap">
+            <div class="gca-ring gca-ring-1 fca-ring-1"></div>
+            <div class="gca-ring gca-ring-2 fca-ring-2"></div>
+            @if (facebookPhoto) {
+              <img class="gca-avatar-img" [src]="facebookPhoto" alt="Profile"
+                (error)="facebookPhoto = ''" />
+            } @else {
+              <div class="gca-avatar-fallback fca-fallback">
+                <ion-icon name="person-circle-outline"></ion-icon>
+              </div>
+            }
+            <div class="gca-verified-badge fca-badge">
+              <svg viewBox="0 0 24 24" width="10" height="10" fill="white">
+                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <p class="gca-continue-label">Continue as</p>
+        <p class="gca-name">{{ facebookName }}</p>
+        <div class="gca-email-row">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#94a3b8" stroke-width="2">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+            <polyline points="22,6 12,13 2,6"/>
+          </svg>
+          <span class="gca-email">{{ facebookEmail }}</span>
+        </div>
+
+        <div class="gca-divider"></div>
+
+        <div class="gca-actions">
+          <button class="gca-btn gca-btn-cancel" (click)="alert.cancel()">
+            <span>Cancel</span>
+          </button>
+          <button class="gca-btn fca-btn-continue" (click)="alert.confirm()">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="white" stroke-width="2.5">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+            <span>Continue</span>
+          </button>
+        </div>
+
+        <p class="gca-terms">By continuing you agree to LUXE's <span>Terms of Service</span></p>
+
+      </div>
+    </div>
+  } @else if (alert.type() === 'confirm') {
+    <div class="gca-backdrop" (click)="alert.cancel()">
+      <div class="gca-sheet" (click)="$event.stopPropagation()">
+
+        <div class="gca-handle"></div>
+
+        <!-- Google branding header -->
+        <div class="gca-brand-row">
+          <svg class="gca-g-logo" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
+            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+          </svg>
+          <span class="gca-brand-text">Sign in with Google</span>
+        </div>
+
+        <!-- Avatar section -->
+        <div class="gca-avatar-section">
+          <div class="gca-avatar-glow"></div>
+          <div class="gca-avatar-wrap">
+            <div class="gca-ring gca-ring-1"></div>
+            <div class="gca-ring gca-ring-2"></div>
+            @if (googlePhoto) {
+              <img class="gca-avatar-img" [src]="googlePhoto" alt="Profile" />
+            } @else {
+              <div class="gca-avatar-fallback">
+                <ion-icon name="person-circle-outline"></ion-icon>
+              </div>
+            }
+            <div class="gca-verified-badge">
+              <svg viewBox="0 0 24 24" width="10" height="10" fill="white">
+                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- User info -->
+        <p class="gca-continue-label">Continue as</p>
+        <p class="gca-name">{{ googleName }}</p>
+        <div class="gca-email-row">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#94a3b8" stroke-width="2">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+            <polyline points="22,6 12,13 2,6"/>
+          </svg>
+          <span class="gca-email">{{ googleEmail }}</span>
+        </div>
+
+        <!-- Divider -->
+        <div class="gca-divider"></div>
+
+        <!-- Action buttons -->
+        <div class="gca-actions">
+          <button class="gca-btn gca-btn-cancel" (click)="alert.cancel()">
+            <span>Cancel</span>
+          </button>
+          <button class="gca-btn gca-btn-continue" (click)="alert.confirm()">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="white" stroke-width="2.5">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+            <span>Continue</span>
+          </button>
+        </div>
+
+        <p class="gca-terms">By continuing you agree to LUXE's <span>Terms of Service</span></p>
+
+      </div>
+    </div>
+  } @else if (alert.success()) {
+    <div class="bubble-wrap success-wrap">
+      <div class="bubble-icon success-icon">
+        <div lottie [options]="successAnimOptions" class="success-anim"></div>
+      </div>
+      <div class="bubble-card success-card">
+        <div class="bubble-content">
+          <p class="b-title">Success!</p>
+          <p class="b-msg success-msg">{{ alert.message() }}</p>
+          <button class="ok-btn success-btn" (click)="alert.close()">OK</button>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div class="bubble-wrap">
+      <div class="bubble-icon">
+        <div lottie [options]="errorAnimOptions" class="error-anim"></div>
+      </div>
+      <div class="bubble-card">
+        <div class="bubble-content">
+          <p class="b-title">Oops!</p>
+          <p class="b-msg">{{ alert.message() }}</p>
+          <button class="ok-btn" (click)="alert.close()">OK</button>
+        </div>
+      </div>
+    </div>
+  }
+}
+
+@if (showOtpScreen) {
+  <div class="otp-overlay" (click)="closeOtpScreen()">
+    <div class="otp-modal" (click)="$event.stopPropagation()">
+
+      <!-- Animated header -->
+      <div class="otp-header">
+        <div class="otp-icon-wrap">
+          <div class="otp-icon-ring otp-ring-1"></div>
+          <div class="otp-icon-ring otp-ring-2"></div>
+          <div class="otp-icon-core">
+            <ion-icon name="key-outline"></ion-icon>
+          </div>
+        </div>
+        <button class="otp-close-btn" (click)="closeOtpScreen()">
+          <ion-icon name="close-outline"></ion-icon>
+        </button>
+      </div>
+
+      <h3 class="otp-title">Verification Code</h3>
+      <p class="otp-subtitle">
+        We sent a 6-digit code to
+      </p>
+      <div class="otp-email-chip">
+        <ion-icon name="mail-outline"></ion-icon>
+        <span>{{ otpEmail }}</span>
+      </div>
+
+      <!-- OTP boxes -->
+      <div class="otp-boxes" [class.otp-shake]="otpError">
+        @for (digit of otpDigits; track $index) {
+          <div class="otp-box-wrap" [class.otp-filled]="digit !== ''" [class.otp-active]="isOtpActive($index)">
+            <input
+              class="otp-box"
+              type="tel"
+              maxlength="1"
+              inputmode="numeric"
+              [value]="digit"
+              (input)="onOtpInput($index, $event)"
+              (keydown)="onOtpKeyDown($index, $event)" />
+            <div class="otp-box-line"></div>
+          </div>
+        }
+      </div>
+
+      <!-- Status -->
+      @if (otpError) {
+        <div class="otp-status error">
+          <ion-icon name="close-circle-outline"></ion-icon>
+          <span>Incorrect code. Try again.</span>
+        </div>
+      } @else if (otpVerifying) {
+        <div class="otp-status verifying">
+          <span class="otp-dot-loader">
+            <span></span><span></span><span></span>
+          </span>
+          <span>Verifying…</span>
+        </div>
+      } @else {
+        <div class="otp-status hint">
+          <ion-icon name="information-circle-outline"></ion-icon>
+          <span>Enter the 6-digit code from your email</span>
+        </div>
+      }
+
+      <!-- Countdown ring -->
+      <div class="otp-timer-row">
+        @if (otpCooldown > 0) {
+          <div class="otp-timer">
+            <svg viewBox="0 0 36 36" class="otp-timer-svg">
+              <circle cx="18" cy="18" r="15" fill="none" stroke="#e2e8f0" stroke-width="3"/>
+              <circle cx="18" cy="18" r="15" fill="none" stroke="#6366f1" stroke-width="3"
+                stroke-dasharray="94.2"
+                [style.stroke-dashoffset]="94.2 - (94.2 * (60 - otpCooldown) / 60)"
+                stroke-linecap="round"
+                transform="rotate(-90 18 18)"/>
+            </svg>
+            <span class="otp-timer-num">{{ otpCooldown }}</span>
+          </div>
+          <span class="otp-timer-label">Resend available in {{ otpCooldown }}s</span>
+        } @else {
+          <button class="otp-resend-btn" (click)="sendOtp()">
+            <ion-icon name="reload-outline"></ion-icon>
+            Resend Code
+          </button>
+        }
+      </div>
+
+    </div>
+  </div>
+}

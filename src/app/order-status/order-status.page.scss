@@ -1,0 +1,1383 @@
+$brand: #03363D;
+$brand2: #325F64;
+
+// ─── keyframes ──────────────────────────────────────────────────
+@keyframes floatRotate {
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+
+  25% {
+    transform: translateY(-3px) rotate(10deg);
+  }
+
+  50% {
+    transform: translateY(0) rotate(-8deg);
+  }
+
+  75% {
+    transform: translateY(-2px) rotate(5deg);
+  }
+
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes chipBounce {
+  0% {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+
+  65% {
+    transform: scale(1.12);
+  }
+
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes emptyFloat {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes emptyRing {
+  0% {
+    transform: scale(1);
+    opacity: 0.3;
+  }
+
+  100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+@keyframes statusMove {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes epDot {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 0.7;
+  }
+
+  100% {
+    transform: translateY(-60px) scale(0);
+    opacity: 0;
+  }
+}
+
+@keyframes epFloater {
+
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 0.55;
+  }
+
+  50% {
+    transform: translateY(-8px) rotate(12deg);
+    opacity: 0.9;
+  }
+}
+
+@keyframes epSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes epPop {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+
+  65% {
+    transform: scale(1.1);
+  }
+
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes epCtaPulse {
+
+  0%,
+  100% {
+    box-shadow: 0 6px 24px rgba(3, 54, 61, 0.35);
+  }
+
+  50% {
+    box-shadow: 0 12px 36px rgba(3, 54, 61, 0.55);
+  }
+}
+
+@keyframes epCtaShimmer {
+  0% {
+    background-position: -200% center;
+  }
+
+  100% {
+    background-position: 200% center;
+  }
+}
+
+@keyframes magicRing {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+@keyframes circleArrive {
+  0% {
+    transform: translateX(-50%) scale(0.72);
+  }
+
+  60% {
+    transform: translateX(-50%) scale(1.14);
+  }
+
+  100% {
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+@keyframes tabSlide {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+ion-content {
+  --background: #f5f5f5;
+}
+
+.main {
+  padding-top: 90px;
+  width: 90%;
+  margin: 0 auto;
+  padding-bottom: 110px;
+}
+
+@media(max-width:480px) {
+  .main {
+    margin-top: 30px;
+  }
+
+  .navbar {
+    margin-top: 30px;
+  }
+
+  .navbar.scrolled {
+    margin-top: 0;
+    top: 0;
+    left: 0;
+    width: 100%;
+    border-radius: 0;
+  }
+}
+
+// ─── NAVBAR ─────────────────────────────────────────────────────
+.navbar {
+  position: fixed;
+  top: 10px;
+  left: 5%;
+  width: 90%;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  border-radius: 16px;
+  backdrop-filter: blur(12px);
+  background: rgba(255, 255, 255, 0.85);
+  transition: all 0.3s ease;
+  z-index: 1000;
+
+  &.scrolled {
+    top: 0;
+    left: 0;
+    width: 100%;
+    border-radius: 0;
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(20px);
+  }
+}
+
+@media(max-width:768px) {
+  .navbar {
+    top: 20px;
+    height: 56px;
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.07);
+
+    &.scrolled {
+      top: 0;
+      background: rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(22px);
+    }
+  }
+}
+
+.nav-icon {
+  font-size: 22px;
+  color: #111;
+  cursor: pointer;
+}
+
+.nav-center {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.logo {
+  font-size: 18px;
+  font-weight: 800;
+  color: #111;
+}
+
+.bag-icon {
+  font-size: 22px;
+  color: $brand2;
+  animation: floatRotate 3s ease-in-out infinite;
+}
+
+// ─── SECTION HEADER ─────────────────────────────────────────────
+// ─── DELIVERED RECEIPT BANNER ───────────────────────────────────
+.receipt-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: linear-gradient(135deg, rgba(3,54,61,0.08), rgba(50,95,100,0.04));
+  border: 1px solid rgba(3,54,61,0.18);
+  border-radius: 16px;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+  animation: fadeSlideUp 0.35s ease both;
+}
+
+.rb-icon {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, $brand2, $brand);
+  ion-icon { font-size: 22px; color: #fff; }
+}
+
+.rb-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rb-title { font-size: 13.5px; font-weight: 700; color: #1a202c; }
+.rb-sub   { font-size: 11.5px; color: #64748b; line-height: 1.4; }
+
+.rb-btn {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, $brand2, $brand);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+
+  ion-icon { font-size: 16px; }
+
+  &:active { transform: scale(0.96); }
+  &:disabled {
+    opacity: 0.65;
+    cursor: default;
+    &:active { transform: none; }
+  }
+}
+
+.rb-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.rb-btn-excel {
+  background: linear-gradient(135deg, #217346, #1e6b40);
+}
+
+.rb-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255,255,255,.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  display: inline-block;
+  animation: rbSpin 0.7s linear infinite;
+}
+
+@keyframes rbSpin { to { transform: rotate(360deg); } }
+
+.section-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  animation: fadeSlideUp 0.35s ease both;
+}
+
+.section-title {
+  font-size: 22px;
+  font-weight: 800;
+  color: #111;
+}
+
+.item-count {
+  font-size: 13px;
+  color: #aaa;
+  font-weight: 600;
+}
+
+// ─── TABS ───────────────────────────────────────────────────────
+.tabs-row {
+  display: flex;
+  gap: 0;
+  margin-bottom: 0;
+  background: #fff;
+  border-radius: 14px 14px 0 0;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.tab-btn {
+  flex: 1;
+  border: none;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 13px 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #aaa;
+  cursor: pointer;
+  transition: color 0.25s, background 0.25s;
+
+  ion-icon {
+    font-size: 16px;
+  }
+
+  &.active {
+    color: $brand;
+    background: rgba(3, 54, 61, 0.05);
+  }
+
+  &:active {
+    opacity: 0.7;
+  }
+}
+
+// sliding underline
+.tab-underline {
+  height: 3px;
+  background: #f0f0f0;
+  border-radius: 0;
+  margin-bottom: 18px;
+  position: relative;
+  overflow: hidden;
+}
+
+.tab-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 33.33%;
+  height: 100%;
+  background: linear-gradient(90deg, $brand2, $brand);
+  border-radius: 3px;
+  transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &.mid {
+    left: 33.33%;
+  }
+
+  &.right {
+    left: 66.66%;
+  }
+}
+
+// ─── EMPTY STATE ────────────────────────────────────────────────
+.empty-box {
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.90);
+  backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0;
+  padding: 40px 28px 32px;
+  margin-top: 4px;
+  animation: epSlideUp 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  border: 1.5px solid rgba(3, 54, 61, 0.08);
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.07);
+  position: relative;
+  overflow: hidden;
+}
+
+// ── particles ──────────────────────────────────────────────────
+.ep-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ep-dot {
+  position: absolute;
+  border-radius: 50%;
+  background: $brand;
+  opacity: 0.55;
+  animation: epDot linear infinite;
+
+  &.d1 {
+    width: 6px;
+    height: 6px;
+    left: 15%;
+    bottom: 0;
+    animation-duration: 3.0s;
+    animation-delay: 0.0s;
+  }
+
+  &.d2 {
+    width: 4px;
+    height: 4px;
+    left: 30%;
+    bottom: 0;
+    animation-duration: 2.4s;
+    animation-delay: 0.6s;
+    background: #f5a623;
+  }
+
+  &.d3 {
+    width: 5px;
+    height: 5px;
+    left: 55%;
+    bottom: 0;
+    animation-duration: 2.8s;
+    animation-delay: 1.1s;
+  }
+
+  &.d4 {
+    width: 3px;
+    height: 3px;
+    left: 70%;
+    bottom: 0;
+    animation-duration: 2.2s;
+    animation-delay: 0.3s;
+    background: #11998e;
+  }
+
+  &.d5 {
+    width: 6px;
+    height: 6px;
+    left: 82%;
+    bottom: 0;
+    animation-duration: 3.2s;
+    animation-delay: 0.8s;
+  }
+
+  &.d6 {
+    width: 4px;
+    height: 4px;
+    left: 42%;
+    bottom: 0;
+    animation-duration: 2.6s;
+    animation-delay: 1.5s;
+    background: #a855f7;
+  }
+}
+
+// ── icon stage ─────────────────────────────────────────────────
+.ep-icon-stage {
+  position: relative;
+  width: 130px;
+  height: 130px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.ep-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 2px solid rgba(3, 54, 61, 0.2);
+  animation: emptyRing 2.4s ease-out infinite;
+
+  &.r1 {
+    inset: 0;
+    animation-delay: 0.0s;
+  }
+
+  &.r2 {
+    inset: -14px;
+    animation-delay: 0.6s;
+  }
+
+  &.r3 {
+    inset: -28px;
+    animation-delay: 1.2s;
+  }
+}
+
+.ep-circle {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ec, #ea5455) 12%, white);
+  border: 2.5px solid color-mix(in srgb, var(--ec, #ea5455) 30%, white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+  animation: epPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both,
+    emptyFloat 3.2s 0.6s ease-in-out infinite;
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--ec, #ea5455) 30%, transparent);
+
+  ion-icon {
+    font-size: 38px;
+  }
+}
+
+// floaters around the circle
+.ep-floater {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  background: #fff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+  z-index: 3;
+  animation: epFloater ease-in-out infinite;
+
+  ion-icon {
+    font-size: 15px;
+    color: $brand;
+  }
+
+  &.fl1 {
+    top: 4px;
+    right: 8px;
+    animation-duration: 2.8s;
+    animation-delay: 0.0s;
+  }
+
+  &.fl2 {
+    bottom: 2px;
+    left: 6px;
+    animation-duration: 3.2s;
+    animation-delay: 0.5s;
+  }
+
+  &.fl3 {
+    top: 50%;
+    left: -2px;
+    animation-duration: 2.4s;
+    animation-delay: 1.0s;
+  }
+}
+
+// ── text ───────────────────────────────────────────────────────
+.ep-text {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 22px;
+  animation: epSlideUp 0.5s 0.15s ease both;
+}
+
+.ep-title {
+  font-size: 20px;
+  font-weight: 900;
+  color: #1a1a1a;
+  margin: 0;
+  letter-spacing: -0.3px;
+}
+
+.ep-sub {
+  font-size: 14px;
+  color: #999;
+  margin: 0;
+  line-height: 1.6;
+  font-weight: 500;
+}
+
+// ── CTA button ─────────────────────────────────────────────────
+.ep-cta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 28px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #60888A 0%, $brand 40%, #022B31 100%);
+  background-size: 200% auto;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  animation: epPop 0.5s 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) both,
+    epCtaPulse 2.6s 0.8s ease-in-out infinite,
+    epCtaShimmer 3s 0.8s linear infinite;
+  transition: transform 0.2s;
+
+  ion-icon {
+    font-size: 18px;
+  }
+
+  &:hover {
+    transform: translateY(-3px);
+  }
+
+  &:active {
+    transform: scale(0.96);
+    animation: none;
+    box-shadow: 0 4px 14px rgba(3, 54, 61, 0.3);
+  }
+}
+
+// ─── PRODUCT GRID (same as favt page) ───────────────────────────
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  animation: tabSlide 0.28s ease both;
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.product-card {
+  background: #fff;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+  cursor: pointer;
+  animation: cardIn 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+
+  &:nth-child(1) {
+    animation-delay: 0.04s;
+  }
+
+  &:nth-child(2) {
+    animation-delay: 0.10s;
+  }
+
+  &:nth-child(3) {
+    animation-delay: 0.16s;
+  }
+
+  &:nth-child(4) {
+    animation-delay: 0.22s;
+  }
+
+  &:nth-child(5) {
+    animation-delay: 0.28s;
+  }
+
+  &:nth-child(6) {
+    animation-delay: 0.34s;
+  }
+
+  &:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.13);
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+.card-img-wrap {
+  position: relative;
+  aspect-ratio: 4.5 / 3.4;
+  overflow: hidden;
+  background: #f0f0f0;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+  }
+
+  &:hover img {
+    transform: scale(1.06);
+  }
+}
+
+.card-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: #f5a623;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 6px;
+
+  &.badge-new {
+    background: $brand;
+  }
+
+  &.badge-sale {
+    background: #11998e;
+  }
+
+  &.badge-hot {
+    background: #6a11cb;
+  }
+}
+
+.status-chip {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #fff;
+  padding: 4px 10px;
+  border-radius: 20px;
+  animation: chipBounce 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s both;
+  backdrop-filter: blur(4px);
+
+  ion-icon {
+    font-size: 11px;
+  }
+
+  &.chip-pending {
+    background: rgba(245, 166, 35, 0.95);
+    box-shadow: 0 2px 8px rgba(245, 166, 35, 0.4);
+  }
+
+  &.chip-delivered {
+    background: rgba(17, 153, 142, 0.95);
+    box-shadow: 0 2px 8px rgba(17, 153, 142, 0.4);
+  }
+
+  &.chip-cancelled {
+    background: rgba(3, 54, 61, 0.95);
+    box-shadow: 0 2px 8px rgba(3, 54, 61, 0.4);
+  }
+}
+
+.card-info {
+  padding: 11px 13px 14px;
+}
+
+.card-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.brand-label {
+  font-size: 10px;
+  color: #aaa;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+
+.rating-badge {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  background: rgba(245, 166, 35, 0.1);
+  padding: 2px 7px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #666;
+
+  .star-icon {
+    font-size: 11px;
+    color: #f5a623;
+  }
+}
+
+.card-name-price {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.product-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #111;
+  margin: 0;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.price-col {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: nowrap;
+}
+
+.price-now {
+  color: $brand;
+  font-weight: 900;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.price-old {
+  text-decoration: line-through;
+  color: #bbb;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+// order meta (ID + date)
+.order-meta {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.meta-id {
+  font-size: 10px;
+  font-weight: 700;
+  color: $brand;
+}
+
+.meta-date {
+  font-size: 10px;
+  color: #bbb;
+  font-weight: 600;
+}
+
+// two-button row (Track + Delivered) for pending cards
+.card-btn-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 0;
+}
+
+// action button
+.card-action-btn {
+  width: 100%;
+  padding: 9px 0;
+  border: none;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.2s, opacity 0.2s;
+
+  ion-icon {
+    font-size: 14px;
+  }
+
+  &:active {
+    transform: scale(0.96);
+    opacity: 0.85;
+  }
+
+  &.btn-track {
+    background: linear-gradient(135deg, $brand2, $brand);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(3, 54, 61, 0.3);
+  }
+
+  &.btn-deliver {
+    background: rgba(17, 153, 142, 0.12);
+    color: #11998e;
+    box-shadow: none;
+  }
+
+  &.btn-rate {
+    background: rgba(17, 153, 142, 0.1);
+    color: #11998e;
+  }
+
+  &.btn-reorder {
+    background: rgba(245, 166, 35, 0.12);
+    color: #c88a00;
+  }
+}
+
+// cancel button (secondary, below track button on pending cards)
+.card-cancel-btn {
+  width: 100%;
+  margin-top: 8px;
+  padding: 9px 0;
+  border: 1.5px solid rgba(3, 54, 61, 0.3);
+  border-radius: 10px;
+  background: rgba(3, 54, 61, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: $brand;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+
+  ion-icon {
+    font-size: 15px;
+  }
+
+  &:active {
+    transform: scale(0.96);
+    background: rgba(3, 54, 61, 0.12);
+  }
+}
+
+// ─── CANCEL BACKDROP ────────────────────────────────────────────
+.cancel-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0);
+  pointer-events: none;
+  transition: background 0.3s ease;
+  z-index: 10000;
+
+  &.visible {
+    background: rgba(0, 0, 0, 0.5);
+    pointer-events: all;
+    backdrop-filter: blur(3px);
+  }
+}
+
+// ─── CANCEL SHEET ───────────────────────────────────────────────
+@keyframes sheetUp {
+  from {
+    transform: translateY(100%);
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
+
+.cancel-sheet {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #fff;
+  border-radius: 28px 28px 0 0;
+  padding: 0 20px calc(24px + env(safe-area-inset-bottom));
+  transform: translateY(100%);
+  transition: transform 0.38s cubic-bezier(0.32, 0.72, 0, 1);
+  z-index: 10001;
+
+  &.open {
+    transform: translateY(0);
+    animation: sheetUp 0.38s cubic-bezier(0.32, 0.72, 0, 1) both;
+  }
+}
+
+.cs-handle {
+  width: 40px;
+  height: 4px;
+  background: #e8e8e8;
+  border-radius: 4px;
+  margin: 14px auto 20px;
+}
+
+.cs-header {
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.cs-icon-wrap {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba(3, 54, 61, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 12px;
+
+  ion-icon {
+    font-size: 28px;
+    color: $brand;
+  }
+}
+
+.cs-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: #111;
+  margin: 0 0 6px;
+}
+
+.cs-sub {
+  font-size: 13px;
+  color: #888;
+  margin: 0;
+}
+
+.cs-order-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #f5f5f7;
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #555;
+
+  ion-icon {
+    font-size: 14px;
+    color: $brand;
+  }
+}
+
+// reason list
+.cs-reasons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.reason-btn {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1.5px solid #ebebeb;
+  border-radius: 14px;
+  background: #fff;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+
+  &.selected {
+    border-color: $brand;
+    background: rgba(3, 54, 61, 0.04);
+    color: $brand;
+
+    .reason-radio {
+      border-color: $brand;
+    }
+
+    .radio-dot {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+.reason-radio {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid #ddd;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.2s;
+}
+
+.radio-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: $brand;
+  opacity: 0;
+  transform: scale(0);
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+// action row
+.cs-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.cs-keep-btn {
+  flex: 1;
+  padding: 15px;
+  border-radius: 16px;
+  border: 1.5px solid #e0e0e0;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  color: #555;
+  cursor: pointer;
+  transition: background 0.2s;
+
+  &:active {
+    background: #f5f5f5;
+  }
+}
+
+.cs-confirm-btn {
+  flex: 1.4;
+  padding: 15px;
+  border-radius: 16px;
+  border: none;
+  background: #e0e0e0;
+  color: #aaa;
+  font-size: 14px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: not-allowed;
+  transition: background 0.25s, color 0.25s, box-shadow 0.25s;
+
+  ion-icon {
+    font-size: 17px;
+  }
+
+  &.enabled {
+    background: linear-gradient(135deg, $brand2, $brand);
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(3, 54, 61, 0.35);
+
+    &:active {
+      transform: scale(0.97);
+    }
+  }
+}
+
+// ─── FOOTER NAV (identical to favt/cart pages) ──────────────────
+.footer {
+  --nav-bg: rgba(255, 255, 255, 0.93);
+  --pad: 10px;
+  --slot: calc((100% - (var(--pad) * 2)) / 5);
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 14px;
+  width: calc(100% - 6px);
+  max-width: 520px;
+  height: 70px;
+  padding: 0 var(--pad);
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background: var(--nav-bg);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 18px 36px rgba(3, 54, 61, 0.2), 0 4px 12px rgba(0, 0, 0, 0.10);
+  border: 1px solid rgba(3, 54, 61, 0.13);
+  z-index: 9999;
+}
+
+.indicator {
+  position: absolute;
+  left: var(--pad);
+  top: 0;
+  width: var(--slot);
+  height: 100%;
+  transform: translateX(calc(var(--active) * 100%));
+  transition: transform 380ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.footer.nav-snap .indicator {
+  transition: none;
+}
+
+.indicator-circle {
+  position: absolute;
+  left: 50%;
+  top: -50%;
+  transform: translateX(-50%);
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #8FB0B1, #03363D);
+  border: 6px solid white;
+  display: grid;
+  place-items: center;
+
+  ion-icon {
+    font-size: 24px;
+    color: white;
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.9);
+  }
+
+  &.active::after {
+    animation: magicRing 600ms ease-out;
+  }
+}
+
+.indicator-circle.active {
+  animation: circleArrive 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.footer-item {
+  width: var(--slot);
+  height: 100%;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  position: relative;
+
+  ion-icon {
+    font-size: 20px;
+    color: #888;
+  }
+
+  &.active ion-icon {
+    transform: translateY(-35px);
+    opacity: 0;
+  }
+}
+
+.tab-label {
+  position: absolute;
+  bottom: 8px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #999;
+}
+
+.footer-item.active .tab-label {
+  color: $brand;
+}

@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<!-- saved from url=(0029)http://localhost:8100/sign-up -->
+<html lang="en" class="ion-ce plt-desktop md" mode="md"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <script type="module" src="./Ionic App_files/client"></script>
+
+  
+  <title>Ionic App</title>
+
+  <!--<base href="/">--><base href=".">
+
+  <meta name="color-scheme" content="light dark">
+  <meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="msapplication-tap-highlight" content="no">
+
+  <link rel="icon" type="image/png" href="http://localhost:8100/assets/icon/favicon.png">
+
+  <!-- add to homescreen for ios -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="stylesheet" href="./Ionic App_files/styles.css"><style>html.plt-mobile ion-app{-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none}html.plt-mobile ion-app [contenteditable]{-webkit-user-select:text;-moz-user-select:text;-ms-user-select:text;user-select:text}ion-app.force-statusbar-padding{--ion-safe-area-top:20px}</style><style>@charset "UTF-8";
+
+
+
+.bg[_ngcontent-ng-c722927757] {
+  --background: none;
+  position: relative;
+  background: url(/assets/bg.jpg) center/cover no-repeat;
+}
+.bg[_ngcontent-ng-c722927757] {
+  --background: none;
+  height: 100%;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.6),
+      rgba(255, 255, 255, 0.9)),
+    url("./media/wBs4s2kgf9S-ExYSBiFppdWRHMwuFbKiFCgeiJoU1JW42qjqd-Xc7UwfaudSFmpXDvVl4s1qiESzPWuPVBMGzXJgzYhkVHPbPrnLTDTokD8UzQSQ0xsPGAePRikJrBSBkMM9HCfzCqt2bQ7bkB9lVFbUD30cnL13EcSJvK64XVd6Yz_Vp1WJ6Og7kuEGY9kz.jpg") center/cover no-repeat;
+}
+.card[_ngcontent-ng-c722927757] {
+  height: auto;
+  max-height: 95vh;
+  overflow-y: auto;
+  width: 95%;
+  max-width: 420px;
+  background: rgba(255, 255, 255, 0.75);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-radius: 25px;
+  padding: 18px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+  margin-left: auto;
+  margin-right: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  margin-top: 20px;
+}
+.card[_ngcontent-ng-c722927757] {
+  height: auto;
+  max-height: 95vh;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.card[_ngcontent-ng-c722927757]::-webkit-scrollbar {
+  display: none;
+}
+@media (min-width: 900px) {
+  .card[_ngcontent-ng-c722927757] {
+    width: 30%;
+  }
+}
+.logo[_ngcontent-ng-c722927757] {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+.google[_ngcontent-ng-c722927757]:hover {
+  background: #db4437;
+}
+.google[_ngcontent-ng-c722927757]:hover   ion-icon[_ngcontent-ng-c722927757] {
+  color: #fff;
+}
+.apple[_ngcontent-ng-c722927757]:hover {
+  background: #000;
+}
+.apple[_ngcontent-ng-c722927757]:hover   ion-icon[_ngcontent-ng-c722927757] {
+  color: #fff;
+}
+.facebook[_ngcontent-ng-c722927757]:hover {
+  background: #1877f2;
+}
+.facebook[_ngcontent-ng-c722927757]:hover   ion-icon[_ngcontent-ng-c722927757] {
+  color: #fff;
+}
+.logo-icon[_ngcontent-ng-c722927757] {
+  font-size: 30px;
+  color: #ff5a5f;
+  animation: _ngcontent-ng-c722927757_spinFancy 4s infinite ease-in-out;
+  margin-top: -5px;
+}
+.logo-text[_ngcontent-ng-c722927757] {
+  font-size: 28px;
+  font-weight: bold;
+  animation: _ngcontent-ng-c722927757_fadeUp 0.6s forwards;
+}
+@keyframes _ngcontent-ng-c722927757_spinFancy {
+  0% {
+    transform: scale(0.5) rotate(0);
+    opacity: 0;
+  }
+  20% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+  40% {
+    transform: rotate(180deg);
+  }
+  60% {
+    transform: rotate(0);
+  }
+  80% {
+    transform: rotate(-180deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+@keyframes _ngcontent-ng-c722927757_fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.profile[_ngcontent-ng-c722927757] {
+  text-align: center;
+  margin: 10px 0;
+}
+.avatar[_ngcontent-ng-c722927757] {
+  width: 90px;
+  height: 90px;
+  margin: auto;
+  border-radius: 50%;
+  background: #ddd;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+.avatar[_ngcontent-ng-c722927757]   ion-icon[_ngcontent-ng-c722927757] {
+  font-size: 30px;
+  color: #666;
+}
+.avatar[_ngcontent-ng-c722927757]   .edit[_ngcontent-ng-c722927757] {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  background: #ff5a5f;
+  border-radius: 100%;
+  padding: 6px;
+  color: white;
+  height: 40px;
+  width: 40px;
+}
+.title[_ngcontent-ng-c722927757] {
+  text-align: center;
+  margin: 10px 0 15px;
+}
+.input-box[_ngcontent-ng-c722927757] {
+  position: relative;
+  margin-bottom: 25px;
+}
+.input-box[_ngcontent-ng-c722927757]   input[_ngcontent-ng-c722927757] {
+  width: 100%;
+  border: none;
+  border-bottom: 2px solid #ccc;
+  padding: 10px 35px;
+  background: transparent;
+  outline: none;
+  font-size: 14px;
+  transition: 0.3s;
+}
+.input-box[_ngcontent-ng-c722927757]   input[_ngcontent-ng-c722927757]:focus {
+  border-bottom: 2px solid #ff5a5f;
+}
+.input-box[_ngcontent-ng-c722927757]   label[_ngcontent-ng-c722927757] {
+  position: absolute;
+  left: 35px;
+  top: 8px;
+  color: #aaa;
+  transform: translateY(0) scale(1);
+  transform-origin: left;
+  transition:
+    transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1),
+    color 0.3s ease,
+    font-size 0.3s ease;
+}
+.input-box[_ngcontent-ng-c722927757]   input[_ngcontent-ng-c722927757]:focus    + label[_ngcontent-ng-c722927757], 
+.input-box[_ngcontent-ng-c722927757]   input[_ngcontent-ng-c722927757]:valid    + label[_ngcontent-ng-c722927757] {
+  transform: translateY(-22px) scale(0.85);
+  color: #ff5a5f;
+  font-weight: bold;
+  left: -1px;
+  animation: _ngcontent-ng-c722927757_floatWave 0.4s ease forwards;
+}
+@keyframes _ngcontent-ng-c722927757_floatWave {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-26px) scale(0.9);
+  }
+  70% {
+    transform: translateY(-20px) scale(0.85);
+  }
+  100% {
+    transform: translateY(-22px) scale(0.85);
+  }
+}
+.left[_ngcontent-ng-c722927757] {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 18px;
+  color: #777;
+}
+.right[_ngcontent-ng-c722927757] {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 18px;
+  color: #777;
+  cursor: pointer;
+}
+.input-box[_ngcontent-ng-c722927757]::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: #ff5a5f;
+  transition: 0.3s;
+}
+.input-box[_ngcontent-ng-c722927757]   input[_ngcontent-ng-c722927757]:focus    ~ [_ngcontent-ng-c722927757]::after {
+  width: 100%;
+}
+.left[_ngcontent-ng-c722927757] {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.right[_ngcontent-ng-c722927757] {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.check[_ngcontent-ng-c722927757] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+.check[_ngcontent-ng-c722927757]   input[_ngcontent-ng-c722927757] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.check[_ngcontent-ng-c722927757]   input[_ngcontent-ng-c722927757]:hover {
+  transform: scale(1.2);
+}
+.check[_ngcontent-ng-c722927757]   span[_ngcontent-ng-c722927757] {
+  color: #ff5a5f;
+}
+.btn[_ngcontent-ng-c722927757] {
+  margin-top: 15px;
+  padding: 14px;
+  border-radius: 12px;
+  border: none;
+  background: #ff5a5f;
+  color: white;
+  font-size: 16px;
+  transition: 0.3s;
+}
+.btn[_ngcontent-ng-c722927757]:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 10px 25px rgba(255, 90, 95, 0.4);
+}
+.or[_ngcontent-ng-c722927757] {
+  display: flex;
+  align-items: center;
+  margin: 15px 0;
+}
+.or[_ngcontent-ng-c722927757]   span[_ngcontent-ng-c722927757] {
+  flex: 1;
+  height: 1px;
+  background: #ccc;
+}
+.or[_ngcontent-ng-c722927757]   p[_ngcontent-ng-c722927757] {
+  margin: 0 10px;
+  font-size: 12px;
+}
+.social[_ngcontent-ng-c722927757] {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+.icon[_ngcontent-ng-c722927757] {
+  width: 50px;
+  height: 50px;
+  border-radius: 12px;
+  background: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  transition: 0.3s;
+}
+.icon[_ngcontent-ng-c722927757]:hover {
+  transform: translateY(-6px) scale(1.05);
+}
+.signin[_ngcontent-ng-c722927757] {
+  text-align: center;
+  margin-top: 15px;
+}
+.signin[_ngcontent-ng-c722927757]   span[_ngcontent-ng-c722927757] {
+  color: #ff5a5f;
+  cursor: pointer;
+}
+.strength[_ngcontent-ng-c722927757] {
+  margin: 10px 0 15px;
+}
+.bars[_ngcontent-ng-c722927757] {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 5px;
+}
+.bars[_ngcontent-ng-c722927757]   span[_ngcontent-ng-c722927757] {
+  flex: 1;
+  height: 6px;
+  background: #ddd;
+  border-radius: 10px;
+  transition: 0.3s ease;
+}
+.bars[_ngcontent-ng-c722927757]   span.active[_ngcontent-ng-c722927757]:nth-child(1) {
+  background: #ff4d4d;
+}
+.bars[_ngcontent-ng-c722927757]   span.active[_ngcontent-ng-c722927757]:nth-child(2) {
+  background: #ff9f43;
+}
+.bars[_ngcontent-ng-c722927757]   span.active[_ngcontent-ng-c722927757]:nth-child(3) {
+  background: #feca57;
+}
+.bars[_ngcontent-ng-c722927757]   span.active[_ngcontent-ng-c722927757]:nth-child(4) {
+  background: #1dd1a1;
+}
+.strength-text[_ngcontent-ng-c722927757] {
+  font-size: 12px;
+  color: #666;
+  margin: 0;
+  transition: 0.3s;
+}
+.strength-text[_ngcontent-ng-c722927757] {
+  color: #ff4d4d;
+}
+.strength-text[_ngcontent-ng-c722927757]:has(+ .bars span.active:nth-child(2)) {
+  color: #ff9f43;
+}
+.neon-checkbox[_ngcontent-ng-c722927757] {
+  --primary: #ff5a5f;
+  --primary-dark: #e0484d;
+  --primary-light: #ff8a8e;
+  --size: 26px;
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  cursor: pointer;
+}
+.neon-checkbox[_ngcontent-ng-c722927757]   input[_ngcontent-ng-c722927757] {
+  display: none;
+}
+.neon-checkbox__frame[_ngcontent-ng-c722927757] {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.neon-checkbox__box[_ngcontent-ng-c722927757] {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 6px;
+  border: 2px solid var(--primary-dark);
+  transition: 0.4s ease;
+}
+.neon-checkbox__check[_ngcontent-ng-c722927757] {
+  width: 80%;
+  height: 80%;
+  stroke: var(--primary);
+  stroke-width: 3;
+  fill: none;
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  transition: 0.4s ease;
+}
+.neon-checkbox__glow[_ngcontent-ng-c722927757] {
+  position: absolute;
+  inset: -2px;
+  background: var(--primary);
+  border-radius: 8px;
+  opacity: 0;
+  filter: blur(10px);
+  transition: 0.4s;
+}
+.neon-checkbox__borders[_ngcontent-ng-c722927757]   span[_ngcontent-ng-c722927757] {
+  position: absolute;
+  background: var(--primary);
+  opacity: 0;
+}
+.neon-checkbox__borders[_ngcontent-ng-c722927757]   span[_ngcontent-ng-c722927757]:nth-child(1) {
+  top: 0;
+  left: -100%;
+  width: 40px;
+  height: 1px;
+  animation: _ngcontent-ng-c722927757_borderFlow1 2s linear infinite;
+}
+.neon-checkbox__borders[_ngcontent-ng-c722927757]   span[_ngcontent-ng-c722927757]:nth-child(2) {
+  right: 0;
+  top: -100%;
+  width: 1px;
+  height: 40px;
+  animation: _ngcontent-ng-c722927757_borderFlow2 2s linear infinite;
+}
+.neon-checkbox__borders[_ngcontent-ng-c722927757]   span[_ngcontent-ng-c722927757]:nth-child(3) {
+  bottom: 0;
+  right: -100%;
+  width: 40px;
+  height: 1px;
+  animation: _ngcontent-ng-c722927757_borderFlow3 2s linear infinite;
+}
+.neon-checkbox__borders[_ngcontent-ng-c722927757]   span[_ngcontent-ng-c722927757]:nth-child(4) {
+  left: 0;
+  bottom: -100%;
+  width: 1px;
+  height: 40px;
+  animation: _ngcontent-ng-c722927757_borderFlow4 2s linear infinite;
+}
+.neon-checkbox__particles[_ngcontent-ng-c722927757]   span[_ngcontent-ng-c722927757] {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: var(--primary);
+  border-radius: 50%;
+  opacity: 0;
+  top: 50%;
+  left: 50%;
+}
+.ring[_ngcontent-ng-c722927757] {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid var(--primary);
+  opacity: 0;
+}
+.neon-checkbox__sparks[_ngcontent-ng-c722927757]   span[_ngcontent-ng-c722927757] {
+  position: absolute;
+  width: 20px;
+  height: 1px;
+  background:
+    linear-gradient(
+      90deg,
+      var(--primary),
+      transparent);
+  opacity: 0;
+}
+.neon-checkbox[_ngcontent-ng-c722927757]:hover   .neon-checkbox__box[_ngcontent-ng-c722927757] {
+  border-color: var(--primary);
+  transform: scale(1.05);
+}
+.neon-checkbox[_ngcontent-ng-c722927757]   input[_ngcontent-ng-c722927757]:checked    ~ .neon-checkbox__frame[_ngcontent-ng-c722927757]   .neon-checkbox__box[_ngcontent-ng-c722927757] {
+  background: rgba(255, 90, 95, 0.15);
+}
+.neon-checkbox[_ngcontent-ng-c722927757]   input[_ngcontent-ng-c722927757]:checked    ~ .neon-checkbox__frame[_ngcontent-ng-c722927757]   .neon-checkbox__check[_ngcontent-ng-c722927757] {
+  stroke-dashoffset: 0;
+}
+.neon-checkbox[_ngcontent-ng-c722927757]   input[_ngcontent-ng-c722927757]:checked    ~ .neon-checkbox__frame[_ngcontent-ng-c722927757]   .neon-checkbox__glow[_ngcontent-ng-c722927757] {
+  opacity: 0.25;
+}
+.neon-checkbox[_ngcontent-ng-c722927757]   input[_ngcontent-ng-c722927757]:checked    ~ .neon-checkbox__frame[_ngcontent-ng-c722927757]   .neon-checkbox__particles[_ngcontent-ng-c722927757]   span[_ngcontent-ng-c722927757] {
+  animation: _ngcontent-ng-c722927757_explode 0.6s ease forwards;
+}
+.neon-checkbox[_ngcontent-ng-c722927757]   input[_ngcontent-ng-c722927757]:checked    ~ .neon-checkbox__frame[_ngcontent-ng-c722927757]   .ring[_ngcontent-ng-c722927757] {
+  animation: _ngcontent-ng-c722927757_ringPulse 0.6s ease forwards;
+}
+.neon-checkbox[_ngcontent-ng-c722927757]   input[_ngcontent-ng-c722927757]:checked    ~ .neon-checkbox__frame[_ngcontent-ng-c722927757]   .neon-checkbox__sparks[_ngcontent-ng-c722927757]   span[_ngcontent-ng-c722927757] {
+  animation: _ngcontent-ng-c722927757_sparkFlash 0.6s ease forwards;
+}
+@keyframes _ngcontent-ng-c722927757_borderFlow1 {
+  100% {
+    transform: translateX(200%);
+  }
+}
+@keyframes _ngcontent-ng-c722927757_borderFlow2 {
+  100% {
+    transform: translateY(200%);
+  }
+}
+@keyframes _ngcontent-ng-c722927757_borderFlow3 {
+  100% {
+    transform: translateX(-200%);
+  }
+}
+@keyframes _ngcontent-ng-c722927757_borderFlow4 {
+  100% {
+    transform: translateY(-200%);
+  }
+}
+@keyframes _ngcontent-ng-c722927757_explode {
+  0% {
+    transform: translate(-50%, -50%);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(20px, -20px);
+    opacity: 0;
+  }
+}
+@keyframes _ngcontent-ng-c722927757_ringPulse {
+  0% {
+    transform: scale(0);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+@keyframes _ngcontent-ng-c722927757_sparkFlash {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(30px);
+    opacity: 0;
+  }
+}
+.check[_ngcontent-ng-c722927757] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.check[_ngcontent-ng-c722927757]   p[_ngcontent-ng-c722927757] {
+  margin: 0;
+  font-size: 13px;
+  color: #555;
+}
+.check[_ngcontent-ng-c722927757]   span[_ngcontent-ng-c722927757] {
+  color: #ff5a5f;
+  font-weight: 500;
+  cursor: pointer;
+}
+.neon-checkbox__check-container[_ngcontent-ng-c722927757] {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.neon-checkbox__check[_ngcontent-ng-c722927757] {
+  width: 65%;
+  height: 65%;
+}
+/*# sourceMappingURL=/sign-up.page.css.map */</style></head>
+
+<body>
+  <app-root ng-version="20.3.19"><ion-app class="md ion-page hydrated"><ion-router-outlet class="hydrated"><template shadowrootmode="open"><slot></slot></template><app-sign-up _nghost-ng-c722927757="" class="ion-page" style="z-index: 101;"><ion-content _ngcontent-ng-c722927757="" class="bg md content-ltr hydrated" role="main" style="--offset-top: 0px; --offset-bottom: 0px;"><template shadowrootmode="open"><div id="background-content" part="background"></div><div class="inner-scroll scroll-y" part="scroll"><slot></slot></div><slot name="fixed"></slot></template><div _ngcontent-ng-c722927757="" class="card"><div _ngcontent-ng-c722927757="" class="logo"><ion-icon _ngcontent-ng-c722927757="" name="bag-handle" class="logo-icon md hydrated" role="img"><template shadowrootmode="open"><div class="icon-inner"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="ionicon"><path d="M454.65 169.4A31.82 31.82 0 00432 160h-64v-16a112 112 0 00-224 0v16H80a32 32 0 00-32 32v216c0 39 33 72 72 72h272a72.22 72.22 0 0050.48-20.55 69.48 69.48 0 0021.52-50.2V192a31.75 31.75 0 00-9.35-22.6zM176 144a80 80 0 01160 0v16H176zm192 96a112 112 0 01-224 0v-16a16 16 0 0132 0v16a80 80 0 00160 0v-16a16 16 0 0132 0z"></path></svg></div></template></ion-icon><div _ngcontent-ng-c722927757="" class="logo-text">LUXE</div></div><div _ngcontent-ng-c722927757="" class="profile"><label _ngcontent-ng-c722927757="" class="avatar"><input _ngcontent-ng-c722927757="" type="file" hidden=""><!--container--><ion-icon _ngcontent-ng-c722927757="" name="camera-outline" role="img" class="md hydrated"><template shadowrootmode="open"><div class="icon-inner"><svg xmlns="http://www.w3.org/2000/svg" class="ionicon" viewBox="0 0 512 512"><path d="M350.54 148.68l-26.62-42.06C318.31 100.08 310.62 96 302 96h-92c-8.62 0-16.31 4.08-21.92 10.62l-26.62 42.06C155.85 155.23 148.62 160 140 160H80a32 32 0 00-32 32v192a32 32 0 0032 32h352a32 32 0 0032-32V192a32 32 0 00-32-32h-59c-8.65 0-16.85-4.77-22.46-11.32z" stroke-linecap="round" stroke-linejoin="round" class="ionicon-fill-none ionicon-stroke-width"></path><circle cx="256" cy="272" r="80" stroke-miterlimit="10" class="ionicon-fill-none ionicon-stroke-width"></circle><path stroke-linecap="round" stroke-linejoin="round" d="M124 158v-22h-24v22" class="ionicon-fill-none ionicon-stroke-width"></path></svg></div></template></ion-icon><!--container--><div _ngcontent-ng-c722927757="" class="edit"><ion-icon _ngcontent-ng-c722927757="" name="pencil" role="img" class="md hydrated"><template shadowrootmode="open"><div class="icon-inner"><svg xmlns="http://www.w3.org/2000/svg" class="ionicon" viewBox="0 0 512 512"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="44" d="M358.62 129.28L86.49 402.08 70 442l39.92-16.49 272.8-272.13-24.1-24.1zM413.07 74.84l-11.79 11.78 24.1 24.1 11.79-11.79a16.51 16.51 0 000-23.34l-.75-.75a16.51 16.51 0 00-23.35 0z" class="ionicon-fill-none"></path></svg></div></template></ion-icon></div></label><p _ngcontent-ng-c722927757="">Upload Profile Picture</p></div><h2 _ngcontent-ng-c722927757="" class="title">Create Account</h2><div _ngcontent-ng-c722927757="" class="input-box"><ion-icon _ngcontent-ng-c722927757="" name="person-outline" class="left md hydrated" role="img"><template shadowrootmode="open"><div class="icon-inner"><svg xmlns="http://www.w3.org/2000/svg" class="ionicon" viewBox="0 0 512 512"><path d="M344 144c-3.92 52.87-44 96-88 96s-84.15-43.12-88-96c-4-55 35-96 88-96s92 42 88 96z" stroke-linecap="round" stroke-linejoin="round" class="ionicon-fill-none ionicon-stroke-width"></path><path d="M256 304c-87 0-175.3 48-191.64 138.6C62.39 453.52 68.57 464 80 464h352c11.44 0 17.62-10.48 15.65-21.4C431.3 352 343 304 256 304z" stroke-miterlimit="10" class="ionicon-fill-none ionicon-stroke-width"></path></svg></div></template></ion-icon><input _ngcontent-ng-c722927757="" type="text" required="" class="ng-dirty ng-invalid ng-touched"><label _ngcontent-ng-c722927757="">Full Name</label></div><div _ngcontent-ng-c722927757="" class="input-box"><ion-icon _ngcontent-ng-c722927757="" name="mail-outline" class="left md hydrated" role="img"><template shadowrootmode="open"><div class="icon-inner"><svg xmlns="http://www.w3.org/2000/svg" class="ionicon" viewBox="0 0 512 512"><rect x="48" y="96" width="416" height="320" rx="40" ry="40" stroke-linecap="round" stroke-linejoin="round" class="ionicon-fill-none ionicon-stroke-width"></rect><path stroke-linecap="round" stroke-linejoin="round" d="M112 160l144 112 144-112" class="ionicon-fill-none ionicon-stroke-width"></path></svg></div></template></ion-icon><input _ngcontent-ng-c722927757="" type="email" required="" class="ng-untouched ng-pristine ng-invalid"><label _ngcontent-ng-c722927757="">Email Address</label></div><div _ngcontent-ng-c722927757="" class="input-box"><ion-icon _ngcontent-ng-c722927757="" name="lock-closed-outline" class="left md hydrated" role="img"><template shadowrootmode="open"><div class="icon-inner"><svg xmlns="http://www.w3.org/2000/svg" class="ionicon" viewBox="0 0 512 512"><path d="M336 208v-95a80 80 0 00-160 0v95" stroke-linecap="round" stroke-linejoin="round" class="ionicon-fill-none ionicon-stroke-width"></path><rect x="96" y="208" width="320" height="272" rx="48" ry="48" stroke-linecap="round" stroke-linejoin="round" class="ionicon-fill-none ionicon-stroke-width"></rect></svg></div></template></ion-icon><input _ngcontent-ng-c722927757="" required="" type="password" class="ng-untouched ng-pristine ng-invalid"><label _ngcontent-ng-c722927757="">Password</label><ion-icon _ngcontent-ng-c722927757="" class="right md hydrated" role="img" name="eye-off-outline"><template shadowrootmode="open"><div class="icon-inner"><svg xmlns="http://www.w3.org/2000/svg" class="ionicon" viewBox="0 0 512 512"><path d="M432 448a15.92 15.92 0 01-11.31-4.69l-352-352a16 16 0 0122.62-22.62l352 352A16 16 0 01432 448zM255.66 384c-41.49 0-81.5-12.28-118.92-36.5-34.07-22-64.74-53.51-88.7-91v-.08c19.94-28.57 41.78-52.73 65.24-72.21a2 2 0 00.14-2.94L93.5 161.38a2 2 0 00-2.71-.12c-24.92 21-48.05 46.76-69.08 76.92a31.92 31.92 0 00-.64 35.54c26.41 41.33 60.4 76.14 98.28 100.65C162 402 207.9 416 255.66 416a239.13 239.13 0 0075.8-12.58 2 2 0 00.77-3.31l-21.58-21.58a4 4 0 00-3.83-1 204.8 204.8 0 01-51.16 6.47zM490.84 238.6c-26.46-40.92-60.79-75.68-99.27-100.53C349 110.55 302 96 255.66 96a227.34 227.34 0 00-74.89 12.83 2 2 0 00-.75 3.31l21.55 21.55a4 4 0 003.88 1 192.82 192.82 0 0150.21-6.69c40.69 0 80.58 12.43 118.55 37 34.71 22.4 65.74 53.88 89.76 91a.13.13 0 010 .16 310.72 310.72 0 01-64.12 72.73 2 2 0 00-.15 2.95l19.9 19.89a2 2 0 002.7.13 343.49 343.49 0 0068.64-78.48 32.2 32.2 0 00-.1-34.78z"></path><path d="M256 160a95.88 95.88 0 00-21.37 2.4 2 2 0 00-1 3.38l112.59 112.56a2 2 0 003.38-1A96 96 0 00256 160zM165.78 233.66a2 2 0 00-3.38 1 96 96 0 00115 115 2 2 0 001-3.38z"></path></svg></div></template></ion-icon></div><div _ngcontent-ng-c722927757="" class="strength"><div _ngcontent-ng-c722927757="" class="bars"><span _ngcontent-ng-c722927757=""></span><span _ngcontent-ng-c722927757=""></span><span _ngcontent-ng-c722927757=""></span><span _ngcontent-ng-c722927757=""></span></div><p _ngcontent-ng-c722927757="" class="strength-text"> Weak </p></div><div _ngcontent-ng-c722927757="" class="input-box"><ion-icon _ngcontent-ng-c722927757="" name="lock-closed-outline" class="left md hydrated" role="img"><template shadowrootmode="open"><div class="icon-inner"><svg xmlns="http://www.w3.org/2000/svg" class="ionicon" viewBox="0 0 512 512"><path d="M336 208v-95a80 80 0 00-160 0v95" stroke-linecap="round" stroke-linejoin="round" class="ionicon-fill-none ionicon-stroke-width"></path><rect x="96" y="208" width="320" height="272" rx="48" ry="48" stroke-linecap="round" stroke-linejoin="round" class="ionicon-fill-none ionicon-stroke-width"></rect></svg></div></template></ion-icon><input _ngcontent-ng-c722927757="" required="" type="password" class="ng-untouched ng-pristine ng-invalid"><label _ngcontent-ng-c722927757="">Confirm Password</label><ion-icon _ngcontent-ng-c722927757="" class="right md hydrated" role="img" name="eye-off-outline"><template shadowrootmode="open"><div class="icon-inner"><svg xmlns="http://www.w3.org/2000/svg" class="ionicon" viewBox="0 0 512 512"><path d="M432 448a15.92 15.92 0 01-11.31-4.69l-352-352a16 16 0 0122.62-22.62l352 352A16 16 0 01432 448zM255.66 384c-41.49 0-81.5-12.28-118.92-36.5-34.07-22-64.74-53.51-88.7-91v-.08c19.94-28.57 41.78-52.73 65.24-72.21a2 2 0 00.14-2.94L93.5 161.38a2 2 0 00-2.71-.12c-24.92 21-48.05 46.76-69.08 76.92a31.92 31.92 0 00-.64 35.54c26.41 41.33 60.4 76.14 98.28 100.65C162 402 207.9 416 255.66 416a239.13 239.13 0 0075.8-12.58 2 2 0 00.77-3.31l-21.58-21.58a4 4 0 00-3.83-1 204.8 204.8 0 01-51.16 6.47zM490.84 238.6c-26.46-40.92-60.79-75.68-99.27-100.53C349 110.55 302 96 255.66 96a227.34 227.34 0 00-74.89 12.83 2 2 0 00-.75 3.31l21.55 21.55a4 4 0 003.88 1 192.82 192.82 0 0150.21-6.69c40.69 0 80.58 12.43 118.55 37 34.71 22.4 65.74 53.88 89.76 91a.13.13 0 010 .16 310.72 310.72 0 01-64.12 72.73 2 2 0 00-.15 2.95l19.9 19.89a2 2 0 002.7.13 343.49 343.49 0 0068.64-78.48 32.2 32.2 0 00-.1-34.78z"></path><path d="M256 160a95.88 95.88 0 00-21.37 2.4 2 2 0 00-1 3.38l112.59 112.56a2 2 0 003.38-1A96 96 0 00256 160zM165.78 233.66a2 2 0 00-3.38 1 96 96 0 00115 115 2 2 0 001-3.38z"></path></svg></div></template></ion-icon></div><!--container--><div _ngcontent-ng-c722927757="" class="check"><label _ngcontent-ng-c722927757="" class="neon-checkbox"><input _ngcontent-ng-c722927757="" type="checkbox"><div _ngcontent-ng-c722927757="" class="neon-checkbox__frame"><div _ngcontent-ng-c722927757="" class="neon-checkbox__box"><div _ngcontent-ng-c722927757="" class="neon-checkbox__check-container"><svg _ngcontent-ng-c722927757="" viewBox="0 0 24 24" class="neon-checkbox__check"><path _ngcontent-ng-c722927757="" d="M3,12.5l7,7L21,5"></path></svg></div><div _ngcontent-ng-c722927757="" class="neon-checkbox__glow"></div><div _ngcontent-ng-c722927757="" class="neon-checkbox__borders"><span _ngcontent-ng-c722927757=""></span><span _ngcontent-ng-c722927757=""></span><span _ngcontent-ng-c722927757=""></span><span _ngcontent-ng-c722927757=""></span></div></div><div _ngcontent-ng-c722927757="" class="neon-checkbox__effects"><div _ngcontent-ng-c722927757="" class="neon-checkbox__particles"><span _ngcontent-ng-c722927757=""></span><span _ngcontent-ng-c722927757=""></span><span _ngcontent-ng-c722927757=""></span><span _ngcontent-ng-c722927757=""></span><span _ngcontent-ng-c722927757=""></span><span _ngcontent-ng-c722927757=""></span><span _ngcontent-ng-c722927757=""></span><span _ngcontent-ng-c722927757=""></span><span _ngcontent-ng-c722927757=""></span><span _ngcontent-ng-c722927757=""></span><span _ngcontent-ng-c722927757=""></span><span _ngcontent-ng-c722927757=""></span></div><div _ngcontent-ng-c722927757="" class="neon-checkbox__rings"><div _ngcontent-ng-c722927757="" class="ring"></div><div _ngcontent-ng-c722927757="" class="ring"></div><div _ngcontent-ng-c722927757="" class="ring"></div></div><div _ngcontent-ng-c722927757="" class="neon-checkbox__sparks"><span _ngcontent-ng-c722927757=""></span><span _ngcontent-ng-c722927757=""></span><span _ngcontent-ng-c722927757=""></span><span _ngcontent-ng-c722927757=""></span></div></div></div></label><p _ngcontent-ng-c722927757=""> I agree to the <span _ngcontent-ng-c722927757="">Terms &amp; Conditions</span> and <span _ngcontent-ng-c722927757="">Privacy Policy</span></p></div><button _ngcontent-ng-c722927757="" class="btn"> Create Account </button><div _ngcontent-ng-c722927757="" class="or"><span _ngcontent-ng-c722927757=""></span><p _ngcontent-ng-c722927757="">OR SIGN UP WITH</p><span _ngcontent-ng-c722927757=""></span></div><div _ngcontent-ng-c722927757="" class="social"><div _ngcontent-ng-c722927757="" class="icon google"><ion-icon _ngcontent-ng-c722927757="" name="logo-google" role="img" class="md hydrated"><template shadowrootmode="open"><div class="icon-inner"><svg xmlns="http://www.w3.org/2000/svg" class="ionicon" viewBox="0 0 512 512"><path d="M473.16 221.48l-2.26-9.59H262.46v88.22H387c-12.93 61.4-72.93 93.72-121.94 93.72-35.66 0-73.25-15-98.13-39.11a140.08 140.08 0 01-41.8-98.88c0-37.16 16.7-74.33 41-98.78s61-38.13 97.49-38.13c41.79 0 71.74 22.19 82.94 32.31l62.69-62.36C390.86 72.72 340.34 32 261.6 32c-60.75 0-119 23.27-161.58 65.71C58 139.5 36.25 199.93 36.25 256s20.58 113.48 61.3 155.6c43.51 44.92 105.13 68.4 168.58 68.4 57.73 0 112.45-22.62 151.45-63.66 38.34-40.4 58.17-96.3 58.17-154.9 0-24.67-2.48-39.32-2.59-39.96z"></path></svg></div></template></ion-icon></div><div _ngcontent-ng-c722927757="" class="icon apple"><ion-icon _ngcontent-ng-c722927757="" name="logo-apple" role="img" class="md hydrated"><template shadowrootmode="open"><div class="icon-inner"><svg xmlns="http://www.w3.org/2000/svg" class="ionicon" viewBox="0 0 512 512"><path d="M349.13 136.86c-40.32 0-57.36 19.24-85.44 19.24-28.79 0-50.75-19.1-85.69-19.1-34.2 0-70.67 20.88-93.83 56.45-32.52 50.16-27 144.63 25.67 225.11 18.84 28.81 44 61.12 77 61.47h.6c28.68 0 37.2-18.78 76.67-19h.6c38.88 0 46.68 18.89 75.24 18.89h.6c33-.35 59.51-36.15 78.35-64.85 13.56-20.64 18.6-31 29-54.35-76.19-28.92-88.43-136.93-13.08-178.34-23-28.8-55.32-45.48-85.79-45.48z"></path><path d="M340.25 32c-24 1.63-52 16.91-68.4 36.86-14.88 18.08-27.12 44.9-22.32 70.91h1.92c25.56 0 51.72-15.39 67-35.11 14.72-18.77 25.88-45.37 21.8-72.66z"></path></svg></div></template></ion-icon></div><div _ngcontent-ng-c722927757="" class="icon facebook"><ion-icon _ngcontent-ng-c722927757="" name="logo-facebook" role="img" class="md hydrated"><template shadowrootmode="open"><div class="icon-inner"><svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="ionicon"><path d="M480 257.35c0-123.7-100.3-224-224-224s-224 100.3-224 224c0 111.8 81.9 204.47 189 221.29V322.12h-56.89v-64.77H221V208c0-56.13 33.45-87.16 84.61-87.16 24.51 0 50.15 4.38 50.15 4.38v55.13H327.5c-27.81 0-36.51 17.26-36.51 35v42h62.12l-9.92 64.77H291v156.54c107.1-16.81 189-109.48 189-221.31z" fill-rule="evenodd"></path></svg></div></template></ion-icon></div></div><p _ngcontent-ng-c722927757="" class="signin"> Already have an account? <span _ngcontent-ng-c722927757="">Sign In</span></p></div></ion-content></app-sign-up><!--ng-container--></ion-router-outlet><!--container--></ion-app></app-root>
+<script src="./Ionic App_files/polyfills.js.download" type="module"></script><script src="./Ionic App_files/main.js.download" type="module"></script>
+
+
+</body></html>

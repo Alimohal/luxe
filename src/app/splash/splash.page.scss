@@ -1,0 +1,196 @@
+.bg {
+  --background: linear-gradient(180deg, #0c0f2c, #2a1450);
+  position: relative;
+  overflow: hidden;
+}
+
+/* ✨ subtle animated stars */
+.bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px);
+  background-size: 25px 25px;
+  opacity: 0.4;
+  animation: starsMove 60s linear infinite;
+}
+
+@keyframes starsMove {
+  from { transform: translateY(0); }
+  to { transform: translateY(100px); }
+}
+
+/* Skip button */
+.skip {
+  position: absolute;
+  top: 40px;
+  right: 20px;
+  padding: 8px 18px;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(10px);
+  color: #ddd;
+  font-size: 14px;
+  transition: 0.3s;
+}
+
+.skip:hover {
+  background: rgba(255,255,255,0.2);
+  color: white;
+}
+
+/* center */
+.centerBox {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+/* 🌟 glowing circle (MAJOR UPGRADE) */
+.circle {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  border: 1px solid rgba(255, 180, 120, 0.4);
+
+  /* layered glow */
+  box-shadow:
+    0 0 20px rgba(255, 120, 80, 0.4),
+    0 0 40px rgba(255, 120, 80, 0.3),
+    0 0 80px rgba(255, 120, 80, 0.2),
+    inset 0 0 30px rgba(255, 140, 80, 0.15);
+
+  animation: glowPulse 3s ease-in-out infinite;
+}
+
+/* ✨ outer soft glow aura */
+.circle::before {
+  content: "";
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 120, 80, 0.25) 0%,
+    transparent 70%
+  );
+  z-index: -1;
+}
+
+/* 💫 rotating ring */
+.circle::after {
+  content: "";
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.08);
+  animation: rotateRing 12s linear infinite;
+}
+
+@keyframes rotateRing {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* 🔥 pulse animation */
+@keyframes glowPulse {
+  0% {
+    box-shadow:
+      0 0 20px rgba(255, 120, 80, 0.4),
+      0 0 40px rgba(255, 120, 80, 0.3),
+      0 0 80px rgba(255, 120, 80, 0.2);
+  }
+  50% {
+    box-shadow:
+      0 0 30px rgba(255, 120, 80, 0.6),
+      0 0 60px rgba(255, 120, 80, 0.4),
+      0 0 120px rgba(255, 120, 80, 0.3);
+  }
+  100% {
+    box-shadow:
+      0 0 20px rgba(255, 120, 80, 0.4),
+      0 0 40px rgba(255, 120, 80, 0.3),
+      0 0 80px rgba(255, 120, 80, 0.2);
+  }
+}
+
+/* title glow */
+.circle h1 {
+  color: white;
+  font-size: 40px;
+  letter-spacing: 3px;
+  margin: 0;
+
+  text-shadow:
+    0 0 10px rgba(255,255,255,0.6),
+    0 0 20px rgba(255,120,80,0.4);
+}
+
+/* underline */
+.underline {
+  width: 50px;
+  height: 5px;
+  background: linear-gradient(90deg, #ff6b6b, #ff9a7a);
+  border-radius: 10px;
+  margin-top: 10px;
+  box-shadow: 0 0 10px rgba(255,100,100,0.6);
+}
+
+/* tagline */
+.tagline {
+  margin-top: 30px;
+  text-align: center;
+  color: #cfcfe0;
+  font-size: 20px;
+  line-height: 1.6;
+  opacity: 0.9;
+}
+
+/* loader */
+.loaderBox {
+  position: absolute;
+  bottom: 40px;
+  left: 20px;
+  right: 20px;
+}
+
+/* text row */
+.topRow {
+  display: flex;
+  justify-content: space-between;
+  color: #aaa;
+  font-size: 20px;
+  margin-bottom: 10px;
+}
+
+/* progress bar */
+.progressBar {
+  height: 4px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+/* 🔥 premium animated progress */
+.progress {
+  height: 100%;
+  background: linear-gradient(90deg, #ff6b6b, #ff9a7a);
+  width: 0%;
+  border-radius: 10px;
+
+  box-shadow:
+    0 0 10px rgba(255,100,100,0.6),
+    0 0 20px rgba(255,100,100,0.4);
+
+  transition: width 0.3s linear;
+}

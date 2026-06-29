@@ -1,0 +1,290 @@
+<ion-content [fullscreen]="true" (ionScroll)="onScroll($event)" [scrollEvents]="true">
+  <div class="main">
+
+    <!-- NAVBAR -->
+    <div class="navbar" [class.scrolled]="isScrolled">
+      <ion-icon name="arrow-back-outline" class="nav-icon left" (click)="goBack()"></ion-icon>
+      <div class="nav-center">
+        <ion-icon name="bag-handle" class="bag-icon"></ion-icon>
+        <span class="logo">My Orders</span>
+      </div>
+      <ion-icon name="options-outline" class="nav-icon right"></ion-icon>
+    </div>
+
+    <!-- SECTION HEADER -->
+    <div class="section-header">
+      <span class="section-title">Order Status</span>
+      <span class="item-count">{{ currentOrders.length }} order{{ currentOrders.length !== 1 ? 's' : '' }}</span>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs-row">
+      <button class="tab-btn" [class.active]="activeTab === 'pending'" (click)="setTab('pending')">
+        <ion-icon name="time-outline"></ion-icon>
+        Pending
+      </button>
+      <button class="tab-btn" [class.active]="activeTab === 'delivered'" (click)="setTab('delivered')">
+        <ion-icon name="checkmark-circle-outline"></ion-icon>
+        Delivered
+      </button>
+      <button class="tab-btn" [class.active]="activeTab === 'cancelled'" (click)="setTab('cancelled')">
+        <ion-icon name="close-circle-outline"></ion-icon>
+        Cancelled
+      </button>
+    </div>
+
+    <!-- TAB INDICATOR -->
+    <div class="tab-underline">
+      <div class="tab-indicator" [class.mid]="activeTab === 'delivered'" [class.right]="activeTab === 'cancelled'"></div>
+    </div>
+
+    <!-- DELIVERED RECEIPT BANNER -->
+    @if (activeTab === 'delivered' && currentOrders.length > 0) {
+    <div class="receipt-banner">
+      <div class="rb-icon">
+        <ion-icon name="document-text-outline"></ion-icon>
+      </div>
+      <div class="rb-text">
+        <span class="rb-title">Export your delivered orders</span>
+        <span class="rb-sub">
+          {{ currentOrders.length }} item{{ currentOrders.length !== 1 ? 's' : '' }} — download as PDF receipt or Excel spreadsheet
+        </span>
+      </div>
+      <div class="rb-actions">
+        <button class="rb-btn" (click)="generateDeliveredReceipt()" [disabled]="generatingReceipt">
+          @if (generatingReceipt) {
+            <span class="rb-spinner"></span>
+            <span>Preparing…</span>
+          } @else {
+            <ion-icon name="download-outline"></ion-icon>
+            <span>PDF</span>
+          }
+        </button>
+        <button class="rb-btn rb-btn-excel" (click)="exportToExcel()" [disabled]="generatingExcel">
+          @if (generatingExcel) {
+            <span class="rb-spinner"></span>
+            <span>Exporting…</span>
+          } @else {
+            <ion-icon name="grid-outline"></ion-icon>
+            <span>Excel</span>
+          }
+        </button>
+      </div>
+    </div>
+    }
+
+    <!-- EMPTY STATE -->
+    @if (currentOrders.length === 0) {
+    <div class="empty-box" [attr.data-tab]="activeTab">
+
+      <!-- floating particles -->
+      <div class="ep-particles" aria-hidden="true">
+        <span class="ep-dot d1"></span>
+        <span class="ep-dot d2"></span>
+        <span class="ep-dot d3"></span>
+        <span class="ep-dot d4"></span>
+        <span class="ep-dot d5"></span>
+        <span class="ep-dot d6"></span>
+      </div>
+
+      <!-- rings + icon -->
+      <div class="ep-icon-stage">
+        <div class="ep-ring r1"></div>
+        <div class="ep-ring r2"></div>
+        <div class="ep-ring r3"></div>
+        <div class="ep-circle" [style.--ec]="emptyColor">
+          <ion-icon [name]="emptyIcon" [style.color]="emptyColor"></ion-icon>
+        </div>
+        <!-- decorative floaters -->
+        <div class="ep-floater fl1"><ion-icon name="bag-handle-outline"></ion-icon></div>
+        <div class="ep-floater fl2"><ion-icon name="pricetag-outline"></ion-icon></div>
+        <div class="ep-floater fl3"><ion-icon name="heart-outline"></ion-icon></div>
+      </div>
+
+      <!-- text block -->
+      <div class="ep-text">
+        <h3 class="ep-title">{{ emptyTitle }}</h3>
+        <p class="ep-sub">{{ emptySub }}</p>
+      </div>
+
+      <!-- CTA -->
+      @if (activeTab === 'pending') {
+        <button class="ep-cta" (click)="goShop()">
+          <ion-icon name="compass-outline"></ion-icon>
+          {{ emptyCtaLabel }}
+        </button>
+      }
+    </div>
+    }
+
+    <!-- PRODUCT GRID (favt card style) -->
+    @if (currentOrders.length > 0) {
+    <div class="products-grid">
+      @for (o of currentOrders; track o) {
+      <div class="product-card" (click)="openProduct(o)">
+
+        <div class="card-img-wrap">
+          <img [src]="o.product.image" [alt]="o.product.name" loading="lazy" />
+
+          <!-- badge -->
+          @if (o.product.badge) {
+          <div class="card-badge"
+            [class.badge-new]="o.product.badge === 'NEW'"
+            [class.badge-sale]="o.product.badge === 'SALE'"
+            [class.badge-hot]="o.product.badge === 'HOT'">
+            {{ o.product.badge }}
+          </div>
+          }
+
+          <!-- status chip overlay -->
+          <div class="status-chip"
+            [class.chip-pending]="o.status === 'pending'"
+            [class.chip-delivered]="o.status === 'delivered'"
+            [class.chip-cancelled]="o.status === 'cancelled'">
+            <ion-icon [name]="statusIcon(o.status)"></ion-icon>
+            {{ statusLabel(o.status) }}
+          </div>
+        </div>
+
+        <div class="card-info">
+          <div class="card-top-row">
+            <span class="brand-label">{{ o.product.brand }}</span>
+            <div class="rating-badge">
+              <ion-icon name="star" class="star-icon"></ion-icon>
+              <span>{{ o.product.rating }}</span>
+            </div>
+          </div>
+
+          <div class="card-name-price">
+            <h3 class="product-name">{{ o.product.name }}</h3>
+            <div class="price-col">
+              <span class="price-now">${{ o.product.price.toFixed(2) }}</span>
+              @if (o.product.oldPrice) {
+                <span class="price-old">${{ o.product.oldPrice.toFixed(2) }}</span>
+              }
+            </div>
+          </div>
+
+          <!-- order meta -->
+          @if (o.orderId) {
+          <div class="order-meta">
+            <span class="meta-id">{{ o.orderId }}</span>
+            <span class="meta-date">{{ o.date }}</span>
+          </div>
+          }
+
+          <!-- pending: Track + Delivered side-by-side, then Cancel full-width -->
+          @if (o.status === 'pending') {
+            <div class="card-btn-row">
+              <button class="card-action-btn btn-track"
+                (click)="onAction(o); $event.stopPropagation()">
+                <ion-icon name="location-outline"></ion-icon>
+                Track
+              </button>
+              <button class="card-action-btn btn-deliver"
+                (click)="markDelivered(o); $event.stopPropagation()">
+                <ion-icon name="checkmark-circle-outline"></ion-icon>
+                Delivered
+              </button>
+            </div>
+            <button class="card-cancel-btn"
+              (click)="openCancelModal(o); $event.stopPropagation()">
+              <ion-icon name="close-circle-outline"></ion-icon>
+              Cancel Order
+            </button>
+          }
+
+          <!-- delivered / cancelled: single action button -->
+          @if (o.status !== 'pending') {
+          <button class="card-action-btn"
+            [class.btn-rate]="o.status === 'delivered'"
+            [class.btn-reorder]="o.status === 'cancelled'"
+            (click)="onAction(o); $event.stopPropagation()">
+            <ion-icon [name]="actionIcon(o.status)"></ion-icon>
+            {{ actionLabel(o.status) }}
+          </button>
+          }
+        </div>
+
+      </div>
+      }
+    </div>
+    }
+
+  </div>
+</ion-content>
+
+<!-- CANCEL BACKDROP -->
+<div class="cancel-backdrop" [class.visible]="cancelTarget" (click)="closeCancelModal()"></div>
+
+<!-- CANCEL REASON SHEET -->
+<div class="cancel-sheet" [class.open]="cancelTarget">
+  <div class="cs-handle"></div>
+
+  <div class="cs-header">
+    <div class="cs-icon-wrap">
+      <ion-icon name="alert-circle-outline"></ion-icon>
+    </div>
+    <h3 class="cs-title">Cancel Order</h3>
+    <p class="cs-sub">Why do you want to cancel? Select a reason below.</p>
+  </div>
+
+  @if (cancelTarget) {
+  <div class="cs-order-pill">
+    <ion-icon name="receipt-outline"></ion-icon>
+    {{ cancelTarget.orderId }} &nbsp;·&nbsp; {{ cancelTarget.product.name }}
+  </div>
+  }
+
+  <div class="cs-reasons">
+    @for (r of cancelReasons; track r) {
+    <button class="reason-btn"
+      [class.selected]="selectedReason === r"
+      (click)="selectReason(r)">
+      <div class="reason-radio">
+        @if (selectedReason === r) {
+        <div class="radio-dot"></div>
+        }
+      </div>
+      {{ r }}
+    </button>
+    }
+  </div>
+
+  <div class="cs-actions">
+    <button class="cs-keep-btn" (click)="closeCancelModal()">Keep Order</button>
+    <button class="cs-confirm-btn" [class.enabled]="selectedReason" (click)="confirmCancel()">
+      <ion-icon name="close-circle-outline"></ion-icon>
+      Confirm Cancel
+    </button>
+  </div>
+</div>
+
+<!-- FOOTER NAV -->
+<div
+  class="footer"
+  [class.nav-right]="navDir === 1"
+  [class.nav-left]="navDir === -1"
+  [class.nav-moving]="navMoving"
+  [class.nav-snap]="navSnap"
+  [style.--active]="activeIndex"
+>
+  <div class="indicator">
+    <div class="ftrimg">
+      <div class="indicator-circle" [class.active]="ringOn">
+        <ion-icon [name]="activeIcon"></ion-icon>
+      </div>
+    </div>
+  </div>
+
+  @for (item of navItems; track item; let i = $index) {
+  <div
+    class="footer-item"
+    [class.active]="isActive(i)"
+    (click)="setActive(i)"
+  >
+    <ion-icon [name]="item.icon"></ion-icon>
+    <span class="tab-label">{{ item.label }}</span>
+  </div>
+  }
+</div>

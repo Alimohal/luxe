@@ -1,0 +1,1892 @@
+// ─── Brand Tokens ───────────────────────────────────────────────
+$brand: #03363D;
+$brand2: #325F64;
+$glass-bg: rgba(255, 255, 255, 0.85);
+$glass-blur: blur(14px);
+$radius-card: 18px;
+$nav-height: 70px;
+
+// ─── Keyframes ──────────────────────────────────────────────────
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes floatRotate {
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+
+  25% {
+    transform: translateY(-3px) rotate(10deg);
+  }
+
+  50% {
+    transform: translateY(0) rotate(-8deg);
+  }
+
+  75% {
+    transform: translateY(-2px) rotate(5deg);
+  }
+
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+@keyframes catGridIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes gridItemPop {
+  from {
+    opacity: 0;
+    transform: scale(0.85) translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes pillSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes drawerSlideUp {
+  from {
+    transform: translateY(100%);
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes cardFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tagPop {
+  from {
+    opacity: 0;
+    transform: scale(0.85) translateX(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translateX(0);
+  }
+}
+
+// ─── Reset ──────────────────────────────────────────────────────
+ion-content {
+  --background: #f5f5f7;
+}
+
+// ─── BACKDROPS ───────────────────────────────────────────────────
+.cat-backdrop,
+.filter-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0);
+  pointer-events: none;
+  transition: background 0.35s ease;
+}
+
+.cat-backdrop {
+  z-index: 90;
+}
+
+.filter-backdrop {
+  z-index: 10000;
+}
+
+.cat-backdrop.visible {
+  background: rgba(0, 0, 0, 0.28);
+  pointer-events: all;
+}
+
+.filter-backdrop.visible {
+  background: rgba(0, 0, 0, 0.32);
+  pointer-events: all;
+  backdrop-filter: blur(2px);
+}
+
+// ─── FILTER DRAWER ──────────────────────────────────────────────
+.filter-drawer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 10001;
+  background: #fff;
+  border-radius: 26px 26px 0 0;
+  padding: 0;
+  box-shadow: 0 -10px 50px rgba(0, 0, 0, 0.15);
+  transform: translateY(100%);
+  transition: transform 0.42s cubic-bezier(0.32, 0.72, 0, 1);
+  max-height: 88vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+
+  &.open {
+    transform: translateY(0);
+    animation: drawerSlideUp 0.42s cubic-bezier(0.32, 0.72, 0, 1) both;
+  }
+}
+
+.fd-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 0 20px 8px;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.fd-footer {
+  flex-shrink: 0;
+  padding: 10px 20px 32px;
+  background: #fff;
+  border-top: 1px solid #f0f0f0;
+}
+
+.fd-handle {
+  width: 38px;
+  height: 4px;
+  background: #e0e0e0;
+  border-radius: 4px;
+  margin: 14px auto 18px;
+  flex-shrink: 0;
+}
+
+.fd-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  padding: 0 20px;
+  flex-shrink: 0;
+}
+
+.fd-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: #111;
+}
+
+.fd-reset {
+  font-size: 13px;
+  font-weight: 600;
+  color: $brand;
+  background: rgba(3, 54, 61, 0.09);
+  border: none;
+  padding: 7px 16px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: background 0.18s;
+
+  &:active {
+    background: rgba(3, 54, 61, 0.18);
+  }
+}
+
+.fd-section {
+  margin-bottom: 22px;
+}
+
+.fd-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #999;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.fd-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fd-chip {
+  padding: 8px 16px;
+  border-radius: 50px;
+  border: 1.5px solid #e8e8e8;
+  background: #fafafa;
+  font-size: 13px;
+  font-weight: 600;
+  color: #444;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+
+  ion-icon {
+    font-size: 12px;
+    color: #f5a623;
+  }
+
+  &:active {
+    transform: scale(0.94);
+  }
+
+  &.active {
+    background: $brand;
+    border-color: $brand;
+    color: white;
+    box-shadow: 0 4px 14px rgba(3, 54, 61, 0.28);
+
+    ion-icon {
+      color: white;
+    }
+  }
+
+  // badge-coloured variants in drawer
+  &.chip-new.active {
+    background: $brand;
+    border-color: $brand;
+  }
+
+  &.chip-sale.active {
+    background: #11998e;
+    border-color: #11998e;
+  }
+
+  &.chip-hot.active {
+    background: #6a11cb;
+    border-color: #6a11cb;
+  }
+
+  // badge-coloured & category variants unchanged
+}
+
+// Category chips — single scrollable row with fade-out trail
+.fd-chips-cat {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scroll-snap-type: x mandatory;
+  -webkit-mask-image: linear-gradient(to right, black 85%, transparent 100%);
+  mask-image: linear-gradient(to right, black 85%, transparent 100%);
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  .fd-chip-cat {
+    flex-shrink: 0;
+    scroll-snap-align: start;
+    padding: 9px 16px;
+    gap: 6px;
+
+    ion-icon {
+      font-size: 16px;
+      color: #888;
+    }
+
+    &.active ion-icon {
+      color: white;
+    }
+  }
+}
+
+.fd-apply {
+  width: 100%;
+  padding: 16px;
+  background: linear-gradient(135deg, $brand, $brand2);
+  color: white;
+  border: none;
+  border-radius: 16px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 0;
+  box-shadow: 0 6px 22px rgba(3, 54, 61, 0.30);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+
+  &:active {
+    transform: scale(0.97);
+    box-shadow: 0 3px 10px rgba(3, 54, 61, 0.20);
+  }
+}
+
+// ─── FILTER TRIGGER (options icon) ──────────────────────────────
+.filter-trigger {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  overflow: visible;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.22s ease, transform 0.18s ease;
+
+  .nav-icon {
+    transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.22s ease;
+    pointer-events: none;
+  }
+
+  &:hover {
+    background: rgba(0, 0, 0, 0.06);
+
+    .nav-icon {
+      transform: rotate(90deg) scale(1.1);
+    }
+  }
+
+  &:active {
+    transform: scale(0.86);
+  }
+
+  &.active {
+    background: rgba(3, 54, 61, 0.1);
+
+    .nav-icon {
+      color: $brand;
+      transform: rotate(90deg);
+    }
+  }
+
+  &.has-filters .nav-icon {
+    color: $brand;
+  }
+
+  .opt-ripple {
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    background: rgba(3, 54, 61, 0.18);
+    transform: scale(0);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &:active .opt-ripple {
+    animation: optRipple 0.38s ease-out forwards;
+  }
+
+  .filter-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 16px;
+    height: 16px;
+    background: $brand;
+    color: white;
+    font-size: 9px;
+    font-weight: 800;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    border: 1.5px solid white;
+  }
+}
+
+@keyframes optRipple {
+  0% {
+    transform: scale(0.3);
+    opacity: 0.85;
+  }
+
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+// ─── NAVBAR ─────────────────────────────────────────────────────
+.navbar {
+  position: sticky;
+  top: 10px;
+  left: 5%;
+  width: 90%;
+  border-radius: 18px;
+  padding: 10px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08), 0 1px 4px rgba(0, 0, 0, 0.04);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
+  z-index: 999;
+  overflow: hidden;
+
+  &::after {
+    content: "";
+    position: absolute;
+    bottom: -8px;
+    left: 5%;
+    width: 90%;
+    height: 10px;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.07), transparent);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  &.scrolled {
+    top: 0;
+    left: 0;
+    width: 100%;
+    border-radius: 0 0 18px 18px;
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+  }
+
+  &.cat-open {
+    box-shadow: 0 8px 40px rgba(3, 54, 61, 0.18), 0 2px 10px rgba(0, 0, 0, 0.08);
+    border: 1.5px solid rgba(3, 54, 61, 0.15);
+  }
+}
+
+@media(max-width:768px) {
+  .navbar {
+    margin-top: 30px;
+    background: rgba(255, 255, 255, 0.85);
+    box-shadow: none;
+    overflow: visible;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(to bottom, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.2));
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    &.scrolled {
+      background: rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 0;
+
+      &::before {
+        opacity: 1;
+      }
+    }
+
+    &.cat-open {
+      box-shadow: none;
+      border: none;
+    }
+  }
+}
+
+.nav-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav-icon {
+  font-size: 22px;
+  color: #111;
+  cursor: pointer;
+}
+
+.nav-center {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.logo {
+  font-weight: 800;
+  font-size: 20px;
+  color: #111;
+  letter-spacing: 2px;
+}
+
+.bag-icon {
+  font-size: 22px;
+  color: $brand;
+  animation: floatRotate 3s ease-in-out infinite;
+}
+
+.nav-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #f1f1f1;
+  padding: 10px 14px;
+  border-radius: 50px;
+  transition: background 0.2s;
+
+  &:focus-within {
+    background: #ebebeb;
+    box-shadow: 0 0 0 2px rgba(3, 54, 61, 0.2);
+  }
+
+  input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    outline: none;
+    font-size: 14px;
+  }
+
+  ion-icon {
+    font-size: 18px;
+    color: #777;
+  }
+
+  .mic {
+    color: $brand;
+  }
+}
+
+// ─── CATEGORY HEADER ROW ────────────────────────────────────────
+.cat-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 2px 2px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  border-radius: 10px;
+  transition: background 0.2s;
+
+  &:active {
+    background: rgba(3, 54, 61, 0.06);
+  }
+
+  .cat-header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .cat-grid-icon {
+    font-size: 16px;
+    color: $brand;
+  }
+
+  .cat-header-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #222;
+    letter-spacing: 0.3px;
+  }
+
+  .cat-active-count {
+    font-size: 11px;
+    font-weight: 600;
+    color: #fff;
+    background: $brand;
+    padding: 2px 8px;
+    border-radius: 20px;
+    line-height: 1.4;
+  }
+
+  .cat-chevron {
+    font-size: 16px;
+    color: #888;
+    transition: color 0.2s;
+
+    &.open {
+      color: $brand;
+    }
+  }
+}
+
+// ─── PILLS ──────────────────────────────────────────────────────
+.cat-pills-wrap {
+  overflow: hidden;
+  max-height: 48px;
+  opacity: 1;
+  transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease;
+
+  &.hidden {
+    max-height: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+.cat-scroll {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scroll-behavior: smooth;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.cat-pill {
+  white-space: nowrap;
+  padding: 7px 14px;
+  border-radius: 50px;
+  border: 1.5px solid #e5e5e5;
+  background: white;
+  font-size: 12.5px;
+  font-weight: 600;
+  flex-shrink: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.22s ease;
+  color: #555;
+  animation: pillSlideIn 0.3s ease both;
+
+  .pill-icon {
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  &:active {
+    transform: scale(0.94);
+  }
+
+  &.active {
+    background: var(--pill-gradient, $brand);
+    color: white;
+    border-color: transparent;
+    box-shadow: 0 3px 12px rgba(3, 54, 61, 0.28);
+
+    .pill-icon {
+      color: white;
+    }
+  }
+}
+
+// ─── EXPANDED GRID ───────────────────────────────────────────────
+.cat-grid-wrap {
+  position: relative;
+  z-index: 1000;
+  background: rgba(255, 255, 255, 0.96);
+  margin: 14px 5% 0;
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.10);
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
+
+  &.visible {
+    max-height: 600px;
+    opacity: 1;
+    pointer-events: all;
+    border-top: 1px solid rgba(0, 0, 0, 0.07);
+    animation: catGridIn 0.32s ease both;
+  }
+}
+
+.cat-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  padding: 8px 4px 4px;
+
+  @media (min-width: 600px) {
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(7, 1fr);
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+.cat-grid-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 10px 4px 8px;
+  border-radius: 14px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.22s ease;
+  -webkit-tap-highlight-color: transparent;
+  animation: gridItemPop 0.35s ease both;
+
+  @for $i from 1 through 15 {
+    &:nth-child(#{$i}) {
+      animation-delay: #{$i * 0.03}s;
+    }
+  }
+
+  &:active {
+    transform: scale(0.92);
+  }
+
+  &.active {
+    background: rgba(3, 54, 61, 0.07);
+    border-color: rgba(3, 54, 61, 0.25);
+
+    .cat-grid-label {
+      color: $brand;
+      font-weight: 700;
+    }
+  }
+
+  .cat-grid-icon-wrap {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+
+    ion-icon {
+      font-size: 22px;
+      color: white;
+    }
+  }
+
+  &:active .cat-grid-icon-wrap {
+    transform: scale(0.9);
+  }
+
+  &.active .cat-grid-icon-wrap {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+    transform: scale(1.05);
+  }
+
+  .cat-grid-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #333;
+    text-align: center;
+    transition: color 0.2s;
+  }
+
+  .cat-grid-count {
+    font-size: 10px;
+    color: #aaa;
+    font-weight: 500;
+  }
+}
+
+// ─── MAIN & WRAP ────────────────────────────────────────────────
+.main {
+  width: 100%;
+  min-height: 100vh;
+}
+
+@media(max-width:480px) {
+  .main {
+    margin-top: 30px;
+  }
+}
+
+.wrap {
+  width: 90%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding-top: 16px;
+  padding-bottom: 100px;
+}
+
+// ─── SECTION HEADER ─────────────────────────────────────────────
+.section-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.discription {
+  font-size: 20px;
+  font-weight: 800;
+  color: #111;
+}
+
+.result-count {
+  font-size: 12px;
+  color: #aaa;
+  font-weight: 500;
+}
+
+// ─── ACTIVE FILTER TAGS — inside content, visually separated ────
+.active-filters-row {
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  background: white;
+  border-radius: 14px;
+  border-left: 3px solid $brand;
+  box-shadow: 0 2px 10px rgba(3, 54, 61, 0.08);
+}
+
+.af-wrap {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  align-items: center;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.af-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  background: rgba(3, 54, 61, 0.09);
+  color: $brand;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 1px solid rgba(3, 54, 61, 0.2);
+  flex-shrink: 0;
+  animation: tagPop 0.25s ease both;
+  transition: background 0.18s;
+
+  ion-icon {
+    font-size: 12px;
+  }
+
+  &:active {
+    background: rgba(3, 54, 61, 0.16);
+  }
+
+  &.badge-tag {
+    background: rgba(107, 17, 203, 0.08);
+    color: #6a11cb;
+    border-color: rgba(107, 17, 203, 0.2);
+  }
+}
+
+.af-clear {
+  font-size: 12px;
+  font-weight: 600;
+  color: #bbb;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-left: 4px;
+  padding: 6px 0;
+  transition: color 0.18s;
+
+  &:hover {
+    color: $brand;
+  }
+}
+
+// ─── EMPTY STATE ────────────────────────────────────────────────
+@keyframes esBounce {
+
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+
+  40% {
+    transform: translateY(-16px) scale(1.08);
+  }
+
+  65% {
+    transform: translateY(-8px) scale(1.04);
+  }
+}
+
+@keyframes esOrbit1 {
+  from {
+    transform: rotate(0deg) translateX(68px) rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg) translateX(68px) rotate(-360deg);
+  }
+}
+
+@keyframes esOrbit2 {
+  from {
+    transform: rotate(120deg) translateX(68px) rotate(-120deg);
+  }
+
+  to {
+    transform: rotate(480deg) translateX(68px) rotate(-480deg);
+  }
+}
+
+@keyframes esOrbit3 {
+  from {
+    transform: rotate(240deg) translateX(68px) rotate(-240deg);
+  }
+
+  to {
+    transform: rotate(600deg) translateX(68px) rotate(-600deg);
+  }
+}
+
+@keyframes esRingRotate {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes esFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes esPulse {
+
+  0%,
+  100% {
+    box-shadow: 0 6px 22px rgba(3, 54, 61, 0.30);
+  }
+
+  50% {
+    box-shadow: 0 12px 38px rgba(3, 54, 61, 0.55);
+  }
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 20px 40px;
+  cursor: pointer;
+  border-radius: 24px;
+  -webkit-tap-highlight-color: transparent;
+
+  &:active {
+    opacity: 0.85;
+  }
+
+  @media (min-width: 600px) {
+    margin-top: -32px;
+  }
+}
+
+.es-orbit {
+  position: relative;
+  width: 160px;
+  height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 28px;
+  animation: esFadeUp 0.5s ease both;
+}
+
+.es-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(3, 54, 61, 0.22);
+  animation: esRingRotate 14s linear infinite;
+}
+
+.es-center-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, $brand, $brand2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 30px rgba(3, 54, 61, 0.38);
+  animation: esBounce 2.6s ease-in-out infinite;
+  z-index: 2;
+
+  ion-icon {
+    font-size: 32px;
+    color: white;
+  }
+}
+
+.es-float {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 38px;
+  height: 38px;
+  margin: -19px 0 0 -19px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.10);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  ion-icon {
+    font-size: 17px;
+  }
+
+  &.es-float-1 {
+    animation: esOrbit1 6s linear infinite;
+
+    ion-icon {
+      color: #4facfe;
+    }
+  }
+
+  &.es-float-2 {
+    animation: esOrbit2 6s linear infinite;
+
+    ion-icon {
+      color: #f093fb;
+    }
+  }
+
+  &.es-float-3 {
+    animation: esOrbit3 6s linear infinite;
+
+    ion-icon {
+      color: #43e97b;
+    }
+  }
+}
+
+.es-title {
+  font-size: 22px;
+  font-weight: 800;
+  color: #111;
+  margin: 0 0 8px;
+  animation: esFadeUp 0.5s ease 0.1s both;
+}
+
+.es-sub {
+  font-size: 14px;
+  color: #888;
+  text-align: center;
+  line-height: 1.65;
+  margin: 0 0 28px;
+  animation: esFadeUp 0.5s ease 0.2s both;
+
+  strong {
+    color: $brand;
+    font-weight: 700;
+  }
+}
+
+.es-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 28px;
+  background: linear-gradient(135deg, $brand, $brand2);
+  color: white;
+  border: none;
+  border-radius: 16px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  position: relative;
+  z-index: 1;
+  animation: esFadeUp 0.5s ease 0.3s both, esPulse 2.6s ease-in-out 0.8s infinite;
+  transition: transform 0.18s ease;
+
+  ion-icon {
+    font-size: 17px;
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+.es-hint {
+  font-size: 11px;
+  color: #ccc;
+  margin: 14px 0 0;
+  letter-spacing: 0.2px;
+  animation: esFadeUp 0.5s ease 0.4s both;
+}
+
+// ─── PRODUCT GRID ───────────────────────────────────────────────
+@keyframes heartBeat {
+  0% {
+    transform: scale(1);
+  }
+
+  20% {
+    transform: scale(1.45);
+  }
+
+  40% {
+    transform: scale(1);
+  }
+
+  65% {
+    transform: scale(1.22);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes cartPop {
+  0% {
+    transform: scale(1);
+  }
+
+  30% {
+    transform: scale(0.86);
+  }
+
+  65% {
+    transform: scale(1.14);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes imgJump {
+  0% {
+    transform: scale(1) translateY(0);
+  }
+
+  28% {
+    transform: scale(1.07) translateY(-14px);
+  }
+
+  55% {
+    transform: scale(0.96) translateY(4px);
+  }
+
+  78% {
+    transform: scale(1.02) translateY(-4px);
+  }
+
+  100% {
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes textFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cartIconSlot {
+  0% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+
+  37% {
+    transform: translateX(65px);
+    opacity: 1;
+  }
+
+  49% {
+    transform: translateX(65px);
+    opacity: 0;
+  }
+
+  50% {
+    transform: translateX(-65px);
+    opacity: 0;
+  }
+
+  62% {
+    transform: translateX(-65px);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+// ─── PRODUCT GRID ───────────────────────────────────────────────
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+
+  @media (max-width: 359px) {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  @media (min-width: 600px) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.product-card {
+  background: #fff;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1.5px solid transparent;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+  transition: transform .26s ease, box-shadow .26s ease, border-color .26s ease;
+  animation: cardFadeIn 0.4s ease both;
+
+  &:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 16px 40px rgba(3, 54, 61, 0.13), 0 4px 12px rgba(0, 0, 0, 0.08);
+    border-color: rgba(3, 54, 61, 0.14);
+  }
+}
+
+.card-img-wrap {
+  position: relative;
+  aspect-ratio: 5 / 4;
+  overflow: hidden;
+  background: #f0f0f0;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .45s ease;
+  }
+
+  &:hover img,
+  &:active img {
+    transform: scale(1.07);
+  }
+
+  &.jumping img {
+    animation: imgJump 0.58s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+}
+
+
+.card-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: #f5a623;
+  white-space: nowrap;
+
+  &.badge-new {
+    background: $brand;
+  }
+
+  &.badge-sale {
+    background: #11998e;
+  }
+
+  &.badge-hot {
+    background: #6a11cb;
+  }
+
+  &.badge-discount {
+    background: #f5a623;
+  }
+}
+
+.fav-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(6px);
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 1;
+  transform: scale(1);
+  transition: all 0.25s ease;
+
+  ion-icon {
+    font-size: 17px;
+    color: #ccc;
+    transition: 0.2s;
+  }
+
+  &.faved {
+    opacity: 1 !important;
+    transform: scale(1);
+
+    ion-icon {
+      color: $brand;
+      animation: heartBeat 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+  }
+
+  // On mouse/desktop devices: hide until card is hovered + enable red hover fill
+  @media (hover: hover) and (pointer: fine) {
+    opacity: 0;
+    transform: scale(0.8);
+
+    &:hover {
+      background: $brand;
+
+      ion-icon {
+        color: #fff;
+      }
+    }
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .product-card:hover .fav-btn {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.safe-label {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 9px;
+  padding: 4px 12px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.card-info {
+  padding: 11px 13px 14px;
+}
+
+.card-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.brand-label {
+  font-size: 10px;
+  color: #aaa;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+
+.rating-badge {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  background: rgba(245, 166, 35, 0.1);
+  padding: 2px 7px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #666;
+
+  .star-icon {
+    font-size: 11px;
+    color: #f5a623;
+  }
+}
+
+.card-name-price {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.product-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  margin: 0;
+  color: #111;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.price-col {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: nowrap;
+}
+
+.price-now {
+  color: $brand;
+  font-weight: 900;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.price-old {
+  text-decoration: line-through;
+  color: #bbb;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.card-action-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.card-fav-btn {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1.5px solid #e8e8e8;
+  background: #fafafa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.22s, border-color 0.22s, transform 0.18s;
+
+  ion-icon {
+    font-size: 18px;
+    color: #bbb;
+    transition: color 0.22s;
+  }
+
+  &:active {
+    transform: scale(0.88);
+  }
+
+  &.faved {
+    background: rgba(3, 54, 61, 0.08);
+    border-color: rgba(3, 54, 61, 0.35);
+
+    ion-icon {
+      color: $brand;
+      animation: heartBeat 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+  }
+
+  &:hover:not(.faved) {
+    border-color: rgba(3, 54, 61, 0.25);
+    background: rgba(3, 54, 61, 0.05);
+
+    ion-icon {
+      color: $brand;
+    }
+  }
+}
+
+.card-cart-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 0;
+  border-radius: 12px;
+  border: 1.5px solid $brand;
+  background: transparent;
+  color: $brand;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.24s ease;
+  position: relative;
+  overflow: visible;
+
+  ion-icon {
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, $brand, $brand2);
+    border-radius: 12px;
+    opacity: 0;
+    transition: opacity 0.22s ease;
+  }
+
+  ion-icon,
+  span {
+    position: relative;
+    z-index: 1;
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
+
+  &:hover:not(.in-cart) {
+    box-shadow: 0 4px 14px rgba(3, 54, 61, 0.25);
+
+    &::before {
+      opacity: 0.08;
+    }
+  }
+
+  &.in-cart {
+    background: linear-gradient(135deg, $brand, $brand2);
+    border-color: transparent;
+    color: white;
+    box-shadow: 0 5px 18px rgba(3, 54, 61, 0.32);
+    animation: cartPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    &::before {
+      opacity: 0;
+    }
+
+    ion-icon {
+      animation: cartIconSlot 1.8s linear 0.9s both;
+    }
+
+    .btn-label {
+      animation: textFadeIn 0.2s ease 2.7s both;
+    }
+  }
+}
+
+.discount-pill {
+  font-size: 10px;
+  font-weight: 700;
+  color: #11998e;
+  background: rgba(17, 153, 142, 0.1);
+  padding: 2px 7px;
+  border-radius: 10px;
+}
+
+// ─── RESPONSIVE CARD TWEAKS ─────────────────────────────────────
+@media (max-width: 359px) {
+  .card-info {
+    padding: 12px 12px 14px;
+  }
+
+  .product-name {
+    font-size: 15px;
+  }
+
+  .price-now {
+    font-size: 15px;
+  }
+
+  .card-fav-btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  .card-cart-btn {
+    font-size: 13.5px;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 767px) {
+  .product-name {
+    font-size: 13.5px;
+  }
+
+  .price-now {
+    font-size: 13px;
+  }
+
+  .card-info {
+    padding: 10px 11px 13px;
+  }
+
+  .navbar {
+    margin-top: 30px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .card-info {
+    padding: 13px 15px 16px;
+  }
+
+  .product-name {
+    font-size: 15px;
+  }
+
+  .price-now {
+    font-size: 15px;
+  }
+}
+
+
+// Bottom tab bar now lives in NavbarComponent (src/app/navbar).
+
+// ─── SIDE DRAWER ─────────────────────────────────────────────────
+.side-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0);
+  pointer-events: none;
+  transition: background 0.32s ease;
+  z-index: 10000;
+
+  &.visible {
+    background: rgba(0, 0, 0, 0.5);
+    pointer-events: all;
+    backdrop-filter: blur(2px);
+  }
+}
+
+.side-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 78%;
+  max-width: 300px;
+  background: #fff;
+  z-index: 10001;
+  transform: translateX(-100%);
+  transition: transform 0.38s cubic-bezier(0.32, 0.72, 0, 1);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  box-shadow: 6px 0 30px rgba(0, 0, 0, 0.15);
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  &.open {
+    transform: translateX(0);
+  }
+}
+
+.sd-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 52px 18px 20px;
+  background: linear-gradient(135deg, #03363D 0%, #325F64 55%, #8FB0B1 100%);
+}
+
+.sd-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid rgba(255, 255, 255, 0.8);
+  flex-shrink: 0;
+}
+
+.sd-user {
+  flex: 1;
+  min-width: 0;
+}
+
+.sd-name {
+  font-size: 15px;
+  font-weight: 800;
+  color: #fff;
+  margin: 0 0 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sd-tier {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.2);
+  padding: 3px 8px;
+  border-radius: 10px;
+
+  ion-icon {
+    font-size: 11px;
+  }
+}
+
+.sd-close {
+  width: 30px;
+  height: 30px;
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+
+  ion-icon {
+    font-size: 18px;
+    color: #fff;
+  }
+
+  &:active {
+    background: rgba(255, 255, 255, 0.35);
+  }
+}
+
+.sd-nav {
+  padding: 8px 0;
+}
+
+.sd-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 20px;
+  cursor: pointer;
+  transition: background 0.18s;
+  position: relative;
+
+  ion-icon {
+    font-size: 20px;
+    color: #888;
+    flex-shrink: 0;
+  }
+
+  span {
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+  }
+
+  &:active {
+    background: #fafafa;
+  }
+
+  &.active {
+    background: rgba(3, 54, 61, 0.06);
+
+    ion-icon {
+      color: #03363D;
+    }
+
+    span {
+      color: #03363D;
+      font-weight: 700;
+    }
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 20%;
+      bottom: 20%;
+      width: 3px;
+      background: #03363D;
+      border-radius: 0 3px 3px 0;
+    }
+  }
+
+  &.danger {
+    ion-icon {
+      color: #e74c3c;
+    }
+
+    span {
+      color: #e74c3c;
+    }
+
+    &:active {
+      background: rgba(231, 76, 60, 0.05);
+    }
+  }
+}
+
+.sd-divider {
+  height: 1px;
+  background: #f0f0f0;
+  margin: 4px 18px;
+}
+
+.sd-footer {
+  margin-top: auto;
+  padding: 20px;
+}
+
+.sd-version {
+  font-size: 10.5px;
+  color: #ccc;
+  text-align: center;
+  margin: 0;
+}
+

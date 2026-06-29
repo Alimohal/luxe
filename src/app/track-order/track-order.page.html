@@ -1,0 +1,129 @@
+<ion-content [fullscreen]="true" (ionScroll)="onScroll($event)" [scrollEvents]="true">
+  <div class="track-main">
+
+    <!-- NAVBAR -->
+    <div class="navbar" [class.scrolled]="isScrolled">
+      <div class="nav-accent-bar"></div>
+      <div class="nav-inner">
+        <div class="nav-top">
+          <ion-icon name="arrow-back-outline" class="nav-icon" (click)="continueShopping()"></ion-icon>
+          <div class="nav-center">
+            <ion-icon name="location-outline" class="location-icon"></ion-icon>
+            <span class="logo">Track Order</span>
+          </div>
+          <div class="nav-order-pill">#{{ orderId }}</div>
+        </div>
+        <div class="nav-status-row">
+          <div class="banner-status">Out for Delivery</div>
+          <span class="nav-est">Est. {{ estimatedDate }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TWO-COLUMN LAYOUT (desktop) / stacked (mobile) -->
+    <div class="track-layout">
+
+      <!-- LEFT: Map + Tracking + Carrier -->
+      <div class="track-left">
+
+        <div class="map-placeholder">
+          <!-- Leaflet map renders directly into this div -->
+          <div id="trackMap" class="map-tiles"></div>
+          <!-- subtle vignette to blend map edges with brand color -->
+          <div class="map-vignette"></div>
+          <!-- car pin overlaid on the Leaflet map -->
+          <div class="map-pin">
+            <ion-icon name="car-outline"></ion-icon>
+          </div>
+          <div class="map-overlay-banner">
+            <div class="banner-left">
+              <span class="banner-label">ORDER ID</span>
+              <span class="banner-val">#{{ orderId }}</span>
+            </div>
+            <div class="banner-status-chip">Out for Delivery</div>
+          </div>
+          <div class="map-label">Live tracking available on delivery day</div>
+        </div>
+
+        <div class="left-cards">
+          <!-- Tracking Number -->
+          <div class="tracking-row">
+            <div class="tracking-info">
+              <span class="tracking-label">TRACKING NUMBER</span>
+              <span class="tracking-val">{{ trackingNum }}</span>
+            </div>
+            <button class="copy-btn" (click)="copyTracking()">
+              <ion-icon name="copy-outline"></ion-icon>
+              Copy
+            </button>
+          </div>
+
+          <!-- Carrier -->
+          <div class="carrier-row">
+            <span class="carrier-label">Carrier</span>
+            <span class="carrier-val">{{ carrier }}</span>
+          </div>
+        </div>
+
+      </div>
+      <!-- /LEFT -->
+
+      <!-- RIGHT: Timeline + Delivery -->
+      <div class="track-right">
+
+        <div class="timeline-card">
+          <h2 class="timeline-title">Delivery Progress</h2>
+          <div class="timeline">
+            <ng-container>
+              @for(step of steps; track $index; let last = $last){
+              <div class="timeline-row" [class.done]="step.done" [class.active]="step.active">
+                <div class="dot-col">
+                  <div class="tl-dot" [class.done]="step.done" [class.active]="step.active">
+                    @if (step.done) {
+                    <ion-icon name="checkmark-circle"></ion-icon>
+                    }
+                    @if (step.active) {
+                    <div class="active-pulse"></div>
+                    }
+                    @if (!step.done && !step.active) {
+                    <ion-icon [name]="step.icon"></ion-icon>
+                    }
+                  </div>
+                  @if (!last) {
+                  <div class="tl-line" [class.filled]="step.done"></div>
+                  }
+                </div>
+                <div class="tl-text">
+                  <span class="tl-label">{{ step.label }}</span>
+                  <span class="tl-sub">{{ step.sub }}</span>
+                </div>
+              </div>
+            }
+            </ng-container>
+          </div>
+        </div>
+
+        <div class="delivery-card">
+          <ion-icon name="home-outline" class="delivery-icon"></ion-icon>
+          <div class="delivery-info">
+            <span class="delivery-label">ESTIMATED DELIVERY</span>
+            <span class="delivery-date">{{ estimatedDate }}</span>
+          </div>
+        </div>
+
+      </div>
+      <!-- /RIGHT -->
+
+    </div>
+    <!-- /TRACK-LAYOUT -->
+
+  </div>
+</ion-content>
+
+<!-- FIXED BOTTOM BUTTON -->
+<div class="bottom-bar">
+  <button class="continue-btn" (click)="continueShopping()">
+    <ion-icon name="storefront-outline"></ion-icon>
+    Continue Shopping
+  </button>
+</div>

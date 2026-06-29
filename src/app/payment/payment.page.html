@@ -1,0 +1,604 @@
+<ion-content [fullscreen]="true" [scrollEvents]="true" (ionScroll)="onScroll($event)">
+<div class="payment-root">
+
+  <!-- ══════════════ NAVBAR ══════════════ -->
+  <div class="co-header" [class.shadow]="isScrolled">
+    <div class="header-row">
+      <button class="back-btn" (click)="goBack()">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </button>
+      <div class="co-title-wrap">
+        <ion-icon name="bag-handle" class="co-bag-icon"></ion-icon>
+        <h1 class="co-title">Payment</h1>
+      </div>
+      <div class="header-cart-badge" [class.has-items]="cartItems.length > 0">
+        <ion-icon name="cart-outline"></ion-icon>
+        @if (cartItems.length > 0) {
+          <span class="hcb-count">{{ cartItems.length }}</span>
+        }
+      </div>
+    </div>
+    <div class="step-pills">
+      @for (step of steps; track step; let i = $index; let last = $last) {
+        <div class="step-pill"
+          [class.done]="currentStep > i + 1"
+          [class.active]="currentStep === i + 1"
+          [class.locked]="currentStep < i + 1">
+          <div class="sp-circle">
+            @if (currentStep > i + 1) { <ion-icon name="checkmark-outline"></ion-icon> }
+            @else { <ion-icon [name]="stepIcons[i]"></ion-icon> }
+          </div>
+          <span class="sp-label">{{ step }}</span>
+        </div>
+        @if (!last) {
+          <div class="sp-connector">
+            <div class="sp-fill" [class.filled]="currentStep > i + 1"></div>
+          </div>
+        }
+      }
+    </div>
+  </div>
+
+  <!-- ══════════════ TWO-COLUMN LAYOUT ══════════════ -->
+  <div class="co-layout">
+
+    <!-- ── LEFT: FORMS ── -->
+    <div class="co-left">
+      <div class="co-left-inner">
+
+        <!-- ── PAYMENT METHOD TABS ── -->
+        <section class="co-section" style="animation-delay:0.06s">
+          <div class="method-tabs" [attr.data-tab]="activeTab">
+            <button class="tab-btn" [class.active]="activeTab==='card'" (click)="setTab('card')">
+              <ion-icon name="card-outline"></ion-icon><span>CARD</span>
+            </button>
+            <button class="tab-btn" [class.active]="activeTab==='wallet'" (click)="setTab('wallet')">
+              <ion-icon name="wallet-outline"></ion-icon><span>WALLET</span>
+            </button>
+            <button class="tab-btn" [class.active]="activeTab==='cod'" (click)="setTab('cod')">
+              <ion-icon name="car-outline"></ion-icon><span>COD</span>
+            </button>
+            <div class="tab-glider" [style.--ti]="activeTab==='card' ? '0' : activeTab==='wallet' ? '1' : '2'"></div>
+          </div>
+        </section>
+
+        <!-- ── CARD TAB ── -->
+        @if (activeTab==='card') {
+        <div class="card-tab-wrap">
+
+          <!-- LIVE CARD PREVIEW -->
+          <section class="co-section card-preview-section" style="animation-delay:0.08s">
+            <div class="card-preview-stage">
+              <div class="card-preview" [class.flipped]="cardFlipped" [ngClass]="'brand-' + cardBrand">
+                <div class="cp-face cp-front">
+                  <div class="cpf-top">
+                    <div class="cpf-chip"><span></span><span></span><span></span></div>
+                    <div class="cpf-brand">
+                      @if (cardBrand === 'mastercard') {
+                        <span class="mc-circle left"></span><span class="mc-circle right"></span>
+                      } @else if (cardBrandLabel) {
+                        <span class="cpf-brand-label">{{ cardBrandLabel }}</span>
+                      } @else {
+                        <ion-icon name="card-outline"></ion-icon>
+                      }
+                    </div>
+                  </div>
+                  <div class="cpf-number">
+                    @for (chunk of cardNumberDisplay.split('  '); track $index) {
+                      <span class="cpf-num-group" [class.filled]="chunk.indexOf('•') === -1">{{ chunk }}</span>
+                    }
+                  </div>
+                  <div class="cpf-bottom">
+                    <div class="cpf-field">
+                      <span class="cpf-field-label">Card Holder</span>
+                      <span class="cpf-field-val">{{ cardHolderDisplay }}</span>
+                    </div>
+                    <div class="cpf-field cpf-expiry">
+                      <span class="cpf-field-label">Expires</span>
+                      <span class="cpf-field-val">{{ cardExpiryDisplay }}</span>
+                    </div>
+                  </div>
+                  <ion-icon name="sparkles-outline" class="cpf-sheen"></ion-icon>
+                </div>
+                <div class="cp-face cp-back">
+                  <div class="cpb-stripe"></div>
+                  <div class="cpb-row">
+                    <div class="cpb-signature"></div>
+                    <div class="cpb-cvv">{{ cardCvvDisplay }}</div>
+                  </div>
+                  <div class="cpb-brand">
+                    @if (cardBrand === 'mastercard') {
+                      <span class="mc-circle left"></span><span class="mc-circle right"></span>
+                    } @else if (cardBrandLabel) {
+                      <span class="cpf-brand-label">{{ cardBrandLabel }}</span>
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="co-section card-form-section" style="animation-delay:0.14s">
+            <div class="section-heading-wrap">
+              <div class="section-dot"></div>
+              <h2 class="section-heading">Card Details</h2>
+            </div>
+
+            <!-- Card Number -->
+            <div class="cfield"
+              [class.cf-active]="cardNumFocused || cardNumber.length > 0"
+              [class.cf-done]="validCardNum"
+              [class.cf-err]="cardNumErr">
+              <div class="cf-icon-wrap">
+                <ion-icon name="card-outline"></ion-icon>
+              </div>
+              <div class="cf-body">
+                <span class="cf-label">Card Number</span>
+                <input class="cf-input" type="text" placeholder="0000 0000 0000 0000"
+                  [(ngModel)]="cardNumber" maxlength="19"
+                  (input)="onCardNumInput($event)"
+                  (focus)="cardNumFocused=true"
+                  (blur)="cardNumFocused=false" />
+              </div>
+              <div class="cf-end">
+                @if (validCardNum) {
+                  <div class="cf-check"><ion-icon name="checkmark-outline"></ion-icon></div>
+                } @else if (cardBrand !== 'generic' && cardNumber.length > 0) {
+                  <div class="cf-brand" [ngClass]="'cfb-' + cardBrand">
+                    @if (cardBrand === 'mastercard') {
+                      <span class="mc-circle left"></span><span class="mc-circle right"></span>
+                    } @else {
+                      {{ cardBrandLabel }}
+                    }
+                  </div>
+                }
+              </div>
+              @if (cardNumErr) { <span class="cf-err-msg">Enter a valid 16-digit card number.</span> }
+            </div>
+
+            <!-- Cardholder Name -->
+            <div class="cfield"
+              [class.cf-active]="cardHolderFocused || cardHolder.length > 0"
+              [class.cf-done]="validCardHolder"
+              [class.cf-err]="cardHolderErr">
+              <div class="cf-icon-wrap">
+                <ion-icon name="person-circle-outline"></ion-icon>
+              </div>
+              <div class="cf-body">
+                <span class="cf-label">Cardholder Name</span>
+                <input class="cf-input" type="text" placeholder="JOHN DOE"
+                  [(ngModel)]="cardHolder" style="text-transform:uppercase"
+                  (input)="onCardHolderInput()"
+                  (focus)="cardHolderFocused=true"
+                  (blur)="cardHolderFocused=false" />
+              </div>
+              <div class="cf-end">
+                @if (validCardHolder) {
+                  <div class="cf-check"><ion-icon name="checkmark-outline"></ion-icon></div>
+                }
+              </div>
+              @if (cardHolderErr) { <span class="cf-err-msg">Enter the cardholder name.</span> }
+            </div>
+
+            <!-- Expiry + CVV row -->
+            <div class="cfield-row">
+
+              <div class="cfield cf-half"
+                [class.cf-active]="expiryFocused || expiry.length > 0"
+                [class.cf-done]="validExpiry"
+                [class.cf-err]="expiryErr">
+                <div class="cf-icon-wrap">
+                  <ion-icon name="calendar-outline"></ion-icon>
+                </div>
+                <div class="cf-body">
+                  <span class="cf-label">Expiry</span>
+                  <input class="cf-input" type="text" placeholder="MM/YY"
+                    [(ngModel)]="expiry" maxlength="5"
+                    (input)="onExpiryInput($event)"
+                    (focus)="expiryFocused=true"
+                    (blur)="expiryFocused=false" />
+                </div>
+                <div class="cf-end">
+                  @if (validExpiry) {
+                    <div class="cf-check"><ion-icon name="checkmark-outline"></ion-icon></div>
+                  }
+                </div>
+                @if (expiryErr) { <span class="cf-err-msg">MM/YY</span> }
+              </div>
+
+              <div class="cfield cf-half"
+                [class.cf-active]="cardFlipped || cvv.length > 0"
+                [class.cf-done]="validCvv"
+                [class.cf-err]="cvvErr">
+                <div class="cf-icon-wrap">
+                  <ion-icon name="lock-closed-outline"></ion-icon>
+                </div>
+                <div class="cf-body">
+                  <span class="cf-label">CVV</span>
+                  <input class="cf-input" [type]="showCvv ? 'text' : 'password'"
+                    placeholder="•••" [(ngModel)]="cvv" maxlength="3"
+                    (input)="onCvvInput()"
+                    (focus)="flipCard(true)"
+                    (blur)="flipCard(false)" />
+                </div>
+                <div class="cf-end">
+                  @if (validCvv) {
+                    <div class="cf-check"><ion-icon name="checkmark-outline"></ion-icon></div>
+                  } @else {
+                    <button class="cf-eye" (click)="showCvv=!showCvv">
+                      <ion-icon [name]="showCvv ? 'eye-outline' : 'eye-off-outline'"></ion-icon>
+                    </button>
+                  }
+                </div>
+                @if (cvvErr) { <span class="cf-err-msg">3 digits</span> }
+              </div>
+
+            </div>
+
+            <!-- Progress bar -->
+            <div class="card-progress">
+              <div class="cp-bar">
+                <div class="cp-fill" [style.width.%]="filledFieldCount * 25"></div>
+              </div>
+              <span class="cp-label">{{ filledFieldCount }}/4 fields complete</span>
+            </div>
+
+          </section>
+        </div><!-- /card-tab-wrap -->
+        }
+
+        <!-- ── WALLET TAB ── -->
+        @if (activeTab==='wallet') {
+          <section class="co-section wallet-section" style="animation-delay:0.12s">
+            <div class="section-heading-wrap">
+              <div class="section-dot"></div>
+              <h2 class="section-heading">Digital Wallets</h2>
+            </div>
+
+            @for (w of walletOptions; track w.id; let wi = $index) {
+              <div class="wallet-card"
+                [class.selected]="selectedWallet === w.id"
+                [class.linked]="walletLinked && selectedWallet === w.id"
+                [style.animation-delay]="(wi * 0.07) + 's'"
+                (click)="selectWallet(w.id)">
+
+                <div class="wallet-logo-wrap" [class]="'wl-' + w.id">
+                  <ion-icon [name]="w.icon"></ion-icon>
+                  @if (w.pay) { <span class="wl-pay">{{ w.pay }}</span> }
+                </div>
+
+                <div class="wallet-info">
+                  <span class="wallet-name">{{ w.name }}</span>
+                  <span class="wallet-sub">
+                    @if (walletLinked && selectedWallet === w.id) { Linked · Ready to pay }
+                    @else if (selectedWallet === w.id) { Selected · Tap Link to connect }
+                    @else { Tap to select }
+                  </span>
+                </div>
+
+                <div class="wallet-end">
+                  @if (walletLinked && selectedWallet === w.id) {
+                    <div class="wallet-linked-check">
+                      <ion-icon name="checkmark-circle-outline"></ion-icon>
+                    </div>
+                  } @else {
+                    <div class="method-radio" [class.checked]="selectedWallet === w.id">
+                      @if (selectedWallet === w.id) { <div class="radio-dot"></div> }
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+
+            @if (!walletLinked) {
+              <button class="link-wallet-btn"
+                [class.linking]="walletLinking"
+                [class.btn-disabled]="!selectedWallet"
+                (click)="linkWallet()">
+                @if (walletLinking) {
+                  <div class="link-spinner"></div>
+                  <span>Linking {{ walletLabel }}…</span>
+                } @else {
+                  <ion-icon name="add-circle-outline"></ion-icon>
+                  <span>Link {{ selectedWallet ? walletLabel : 'a Wallet' }}</span>
+                }
+              </button>
+            }
+
+            @if (walletLinked) {
+              <div class="wallet-success">
+                <div class="ws-icon-wrap">
+                  <ion-icon name="checkmark-circle-outline"></ion-icon>
+                </div>
+                <div class="ws-text">
+                  <span class="ws-title">{{ walletLabel }} linked!</span>
+                  <span class="ws-sub">Ready to pay securely</span>
+                </div>
+                <button class="ws-change-btn" (click)="unlinkWallet()">Change</button>
+              </div>
+            }
+          </section>
+        }
+
+        <!-- ── COD TAB ── -->
+        @if (activeTab==='cod') {
+          <section class="co-section cod-section" style="animation-delay:0.12s">
+
+            <div class="cod-hero">
+              <div class="cod-vehicle-wrap">
+                <ion-icon name="car-outline" class="cod-vehicle"></ion-icon>
+                <div class="cod-road">
+                  <div class="cod-road-line"></div>
+                  <div class="cod-road-line"></div>
+                  <div class="cod-road-line"></div>
+                </div>
+              </div>
+              <div class="cod-hero-text">
+                <h3 class="cod-title">Cash on Delivery</h3>
+                <p class="cod-sub">Pay when your order arrives at your door</p>
+              </div>
+            </div>
+
+            <div class="section-row" style="margin-top:4px">
+              <div class="section-heading-wrap">
+                <div class="section-dot"></div>
+                <h2 class="section-heading" style="font-size:14px">Delivery Method</h2>
+              </div>
+              <button class="add-new-btn change-btn" [class.done-mode]="showMethodChange"
+                (click)="showMethodChange = !showMethodChange">
+                <ion-icon [name]="showMethodChange ? 'checkmark-outline' : 'pencil-outline'"></ion-icon>
+                {{ showMethodChange ? 'Done' : 'Change' }}
+              </button>
+            </div>
+
+            @if (!showMethodChange) {
+              <div class="selected-method-card">
+                <div class="smc-icon-wrap">
+                  <ion-icon [name]="methodIcons[selectedMethod]"></ion-icon>
+                </div>
+                <div class="method-info">
+                  <span class="method-name">{{ methods[selectedMethod]?.name }}</span>
+                  <span class="method-sub">{{ methods[selectedMethod]?.sub }}</span>
+                  <span class="method-eta active">
+                    <ion-icon name="calendar-outline"></ion-icon> Arrives {{ estimateDelivery(selectedMethod) }}
+                  </span>
+                </div>
+                <span class="method-price" [class.free]="methods[selectedMethod]?.price === 0">
+                  {{ methods[selectedMethod]?.price === 0 ? 'Free' : '$' + (methods[selectedMethod]?.price ?? 0).toFixed(2) }}
+                </span>
+              </div>
+            }
+
+            @if (showMethodChange) {
+              <div class="method-change-list">
+                @for (m of methods; track m; let i = $index) {
+                  <div class="method-card" [class.selected]="selectedMethod === i"
+                    [style.animation-delay]="(i * 0.06) + 's'"
+                    (click)="selectMethod(i)">
+                    <div class="method-radio" [class.checked]="selectedMethod === i">
+                      @if (selectedMethod === i) { <div class="radio-dot"></div> }
+                    </div>
+                    <div class="method-icon-wrap" [class.active]="selectedMethod === i">
+                      <ion-icon [name]="methodIcons[i]"></ion-icon>
+                    </div>
+                    <div class="method-info">
+                      <span class="method-name">{{ m.name }}</span>
+                      <span class="method-sub">{{ m.sub }}</span>
+                      <span class="method-eta" [class.active]="selectedMethod === i">
+                        <ion-icon name="calendar-outline"></ion-icon> Arrives {{ estimateDelivery(i) }}
+                      </span>
+                    </div>
+                    <span class="method-price"
+                      [class.free]="m.price === 0"
+                      [class.brand]="selectedMethod === i && m.price > 0">
+                      {{ m.price === 0 ? 'Free' : '$' + m.price.toFixed(2) }}
+                    </span>
+                  </div>
+                }
+              </div>
+            }
+
+            <div class="cod-steps">
+              <div class="cod-step">
+                <div class="cod-step-icon"><ion-icon name="cart-outline"></ion-icon></div>
+                <span>Order Placed</span>
+              </div>
+              <div class="cod-step-line"></div>
+              <div class="cod-step">
+                <div class="cod-step-icon"><ion-icon name="rocket-outline"></ion-icon></div>
+                <span>Dispatched</span>
+              </div>
+              <div class="cod-step-line"></div>
+              <div class="cod-step">
+                <div class="cod-step-icon cash"><ion-icon name="cash-outline"></ion-icon></div>
+                <span>Pay on Arrival</span>
+              </div>
+            </div>
+
+            <div class="cod-info-row">
+              <ion-icon name="cash-outline"></ion-icon>
+              <span>No extra charges for Cash on Delivery</span>
+            </div>
+
+            <div class="cod-confirm-wrap" [class.confirmed]="codConfirmed"
+              (click)="codConfirmed = !codConfirmed">
+              <div class="cod-ripple"></div>
+              <div class="cod-checkbox" [class.checked]="codConfirmed">
+                @if (codConfirmed) { <ion-icon name="checkmark-outline"></ion-icon> }
+              </div>
+              <div class="cod-confirm-body">
+                <span class="cod-confirm-text">I agree to pay cash upon delivery</span>
+                @if (codConfirmed) {
+                  <span class="cod-confirm-sub">Great! You're all set to place your order</span>
+                }
+              </div>
+              @if (codConfirmed) {
+                <ion-icon name="checkmark-circle-outline" class="cod-confirm-check"></ion-icon>
+              }
+            </div>
+
+          </section>
+        }
+
+        <div style="height:24px"></div>
+      </div>
+    </div><!-- /co-left -->
+
+    <!-- ── RIGHT: SUMMARY ── -->
+    <div class="co-right">
+      <div class="co-right-inner">
+
+        <!-- SUMMARY CARD -->
+        <div class="summary-card">
+          <div class="sc-header">
+            <h4 class="sc-title">Order Summary</h4>
+            <span class="sc-badge">{{ cartItems.length }} items</span>
+          </div>
+
+          <!-- PROMO CODE -->
+          <div class="promo-block">
+            @if (appliedPromo) {
+              <div class="promo-applied">
+                <div class="promo-applied-icon"><ion-icon name="pricetag"></ion-icon></div>
+                <div class="promo-applied-text">
+                  <span class="promo-applied-code">{{ appliedPromo.code }}</span>
+                  <span class="promo-applied-msg">{{ appliedPromo.message }}</span>
+                </div>
+                <button class="promo-remove" (click)="removePromo()">
+                  <ion-icon name="close-outline"></ion-icon>
+                </button>
+              </div>
+            } @else {
+              <div class="promo-input-row">
+                <ion-icon name="pricetag-outline" class="promo-icon"></ion-icon>
+                <input class="promo-input" type="text" placeholder="Have a promo code?"
+                  [(ngModel)]="promoInput" (keyup.enter)="applyPromo()" />
+                <button class="promo-apply-btn" [class.btn-disabled]="!promoInput.trim()" (click)="applyPromo()">Apply</button>
+              </div>
+              @if (promoMsg) {
+                <p class="promo-msg" [class.success]="promoSuccess">
+                  <ion-icon [name]="promoSuccess ? 'checkmark-circle-outline' : 'alert-circle-outline'"></ion-icon>
+                  {{ promoMsg }}
+                </p>
+              }
+            }
+          </div>
+
+          <div class="sc-rows">
+            <div class="sc-row">
+              <span class="sc-label">Subtotal</span>
+              <span class="sc-val">${{ subtotal.toFixed(2) }}</span>
+            </div>
+            <div class="sc-row">
+              <span class="sc-label">Shipping</span>
+              <span class="sc-val" [class.free-text]="shippingCost === 0">
+                {{ shippingCost === 0 ? 'Free' : '$' + shippingCost.toFixed(2) }}
+              </span>
+            </div>
+            @if (discount > 0) {
+              <div class="sc-row sc-discount">
+                <span><ion-icon name="pricetag-outline"></ion-icon> {{ appliedPromo?.code }}</span>
+                <span>−${{ discount.toFixed(2) }}</span>
+              </div>
+            }
+            <div class="sc-divider"></div>
+            <div class="sc-row sc-total">
+              <span>Total</span>
+              <span class="sc-total-val">${{ total.toFixed(2) }}</span>
+            </div>
+          </div>
+
+          @if (paymentError) {
+            <div class="checkout-error">
+              <ion-icon name="alert-circle-outline"></ion-icon>{{ paymentError }}
+            </div>
+          }
+
+          <button class="cta-btn" [class.cta-disabled]="!canPlaceOrder" (click)="placeOrder()">
+            <span class="cta-text">Place Order</span>
+            <div class="cta-icon-wrap">
+              <ion-icon name="lock-closed-outline"></ion-icon>
+            </div>
+          </button>
+
+          <div class="secure-note">
+            <ion-icon name="shield-checkmark-outline"></ion-icon>
+            <span>Secure &amp; encrypted checkout</span>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /co-right -->
+
+  </div><!-- /co-layout -->
+
+  <!-- ══════════════ MOBILE STICKY SUMMARY ══════════════ -->
+  <div class="summary-sheet" [class.elevated]="isScrolled">
+
+    <!-- PROMO CODE (mobile) -->
+    <div class="promo-block promo-block-mobile">
+      @if (appliedPromo) {
+        <div class="promo-applied">
+          <div class="promo-applied-icon"><ion-icon name="pricetag"></ion-icon></div>
+          <div class="promo-applied-text">
+            <span class="promo-applied-code">{{ appliedPromo.code }}</span>
+            <span class="promo-applied-msg">{{ appliedPromo.message }}</span>
+          </div>
+          <button class="promo-remove" (click)="removePromo()">
+            <ion-icon name="close-outline"></ion-icon>
+          </button>
+        </div>
+      } @else {
+        <div class="promo-input-row">
+          <ion-icon name="pricetag-outline" class="promo-icon"></ion-icon>
+          <input class="promo-input" type="text" placeholder="Have a promo code?"
+            [(ngModel)]="promoInput" (keyup.enter)="applyPromo()" />
+          <button class="promo-apply-btn" [class.btn-disabled]="!promoInput.trim()" (click)="applyPromo()">Apply</button>
+        </div>
+        @if (promoMsg) {
+          <p class="promo-msg" [class.success]="promoSuccess">
+            <ion-icon [name]="promoSuccess ? 'checkmark-circle-outline' : 'alert-circle-outline'"></ion-icon>
+            {{ promoMsg }}
+          </p>
+        }
+      }
+    </div>
+
+    <div class="summary-rows">
+      <div class="sum-row">
+        <span class="sum-label">Subtotal</span>
+        <span class="sum-val">${{ subtotal.toFixed(2) }}</span>
+      </div>
+      <div class="sum-row">
+        <span class="sum-label">Shipping</span>
+        <span class="sum-val" [class.free-text]="shippingCost === 0">
+          {{ shippingCost === 0 ? 'Free' : '$' + shippingCost.toFixed(2) }}
+        </span>
+      </div>
+      @if (discount > 0) {
+        <div class="sum-row discount-row">
+          <span class="sum-label discount-label">Discount ({{ appliedPromo?.code }})</span>
+          <span class="sum-val discount-val">−${{ discount.toFixed(2) }}</span>
+        </div>
+      }
+      <div class="sum-divider"></div>
+      <div class="sum-row total-row">
+        <span class="total-label">Total</span>
+        <span class="total-val">${{ total.toFixed(2) }}</span>
+      </div>
+    </div>
+
+    @if (paymentError) {
+      <div class="checkout-error">
+        <ion-icon name="alert-circle-outline"></ion-icon>{{ paymentError }}
+      </div>
+    }
+
+    <button class="cta-btn" [class.cta-disabled]="!canPlaceOrder" (click)="placeOrder()">
+      <span class="cta-text">Place Order</span>
+      <div class="cta-icon-wrap"><ion-icon name="lock-closed-outline"></ion-icon></div>
+    </button>
+  </div>
+
+</div>
+</ion-content>

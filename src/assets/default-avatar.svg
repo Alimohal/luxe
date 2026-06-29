@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <clipPath id="luxeAvatarClip">
+      <circle cx="100" cy="100" r="100"/>
+    </clipPath>
+  </defs>
+  <circle cx="100" cy="100" r="100" fill="#ccd0d5"/>
+  <g clip-path="url(#luxeAvatarClip)" fill="#f0f2f5">
+    <circle cx="100" cy="80" r="38"/>
+    <path d="M100 128c-48 0-86 26-86 64v8h172v-8c0-38-38-64-86-64z"/>
+  </g>
+</svg>

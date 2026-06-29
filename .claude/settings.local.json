@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(Get-ChildItem -Path \"c:\\\\Users\\\\Lenovo\\\\first\\\\src\" -Recurse | Where-Object { $_.Extension -in @\\('.ts', '.html', '.scss', '.css'\\) } | Select-Object FullName | Sort-Object FullName)",
+      "PowerShell(New-Item -ItemType Directory -Force \"c:\\\\Users\\\\Lenovo\\\\LUXE\\\\assets\")",
+      "PowerShell(Copy-Item \"c:\\\\Users\\\\Lenovo\\\\LUXE\\\\src\\\\assets\\\\icon\\\\icon.jpeg\" -Destination \"c:\\\\Users\\\\Lenovo\\\\LUXE\\\\assets\\\\icon-only.png\" -Force)",
+      "PowerShell(Copy-Item \"c:\\\\Users\\\\Lenovo\\\\LUXE\\\\src\\\\assets\\\\icon\\\\named.jpeg\" -Destination \"c:\\\\Users\\\\Lenovo\\\\LUXE\\\\src\\\\assets\\\\icon\\\\icon.jpeg\" -Force)",
+      "PowerShell(Copy-Item \"c:\\\\Users\\\\Lenovo\\\\LUXE\\\\src\\\\assets\\\\icon\\\\named.jpeg\" -Destination \"c:\\\\Users\\\\Lenovo\\\\LUXE\\\\src\\\\assets\\\\icon\\\\favicon.png\" -Force)",
+      "PowerShell(Copy-Item \"c:\\\\Users\\\\Lenovo\\\\LUXE\\\\src\\\\assets\\\\icon\\\\named.jpeg\" -Destination \"c:\\\\Users\\\\Lenovo\\\\LUXE\\\\assets\\\\icon-only.png\" -Force)",
+      "PowerShell(cd \"$PWD\"; npx @capacitor/assets generate --android 2>&1)"
+    ]
+  }
+}

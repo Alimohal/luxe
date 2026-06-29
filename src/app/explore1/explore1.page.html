@@ -1,0 +1,289 @@
+<ion-content [fullscreen]="true" (ionScroll)="onScroll($event)" [scrollEvents]="true">
+
+  <!-- CAT BACKDROP -->
+  <div class="cat-backdrop" [class.visible]="catExpanded" (click)="toggleCatExpanded()"></div>
+
+  <div class="main">
+
+    <!-- NAVBAR -->
+    <div class="navbar" [class.scrolled]="isScrolled" [class.cat-open]="catExpanded">
+      <div class="nav-top">
+        <ion-icon name="menu-outline" class="nav-icon" (click)="openMenu()"></ion-icon>
+        <div class="nav-center">
+          <ion-icon name="bag-handle" class="bag-icon"></ion-icon>
+          <span class="logo">LUXE</span>
+        </div>
+        <div class="filter-trigger" [class.has-filters]="activeFilterCount > 0" [class.active]="filterOpen"
+          (click)="openFilter()">
+          <ion-icon name="options-outline" class="nav-icon"></ion-icon>
+          <span class="opt-ripple"></span>
+          @if (activeFilterCount > 0) {
+          <span class="filter-badge">{{ activeFilterCount }}</span>
+          }
+        </div>
+      </div>
+
+      <div class="nav-search">
+        <ion-icon name="search-outline"></ion-icon>
+        <input type="text" placeholder="Search products…" [(ngModel)]="searchQuery" />
+        <ion-icon name="mic-outline" class="mic"></ion-icon>
+      </div>
+
+      <!-- CATEGORY TOGGLE BUTTON -->
+      <div class="cat-header-row" (click)="toggleCatExpanded()">
+        <div class="cat-header-left">
+          <ion-icon name="grid-outline" class="cat-grid-icon"></ion-icon>
+          <span class="cat-header-title">Categories</span>
+          @if (activeCat > 1) {
+          <span class="cat-active-count">{{ activeCatLabel }}</span>
+          }
+        </div>
+        <ion-icon name="chevron-down-outline" class="cat-chevron" [class.open]="catExpanded"></ion-icon>
+      </div>
+
+      <!-- PILLS (visible when collapsed) -->
+      <div class="cat-pills-wrap" [class.hidden]="catExpanded">
+        <div class="cat-scroll">
+          @for(cat of categories; track cat.id){
+          <button class="cat-pill" [class.active]="activeCat === cat.id" [style.--pill-gradient]="cat.gradient"
+            (click)="setActiveCat(cat.id)">
+            <ion-icon [name]="cat.icon" class="pill-icon"></ion-icon>
+            {{ cat.label }}
+          </button>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- CATEGORY GRID (expanded view, outside navbar due to overflow:hidden) -->
+    <div class="cat-grid-wrap" [class.visible]="catExpanded">
+      <div class="cat-grid">
+        @for(cat of categories; track cat.id){
+        <button class="cat-grid-item" [class.active]="activeCat === cat.id" (click)="setActiveCat(cat.id)">
+          <div class="cat-grid-icon-wrap" [style.background]="cat.gradient">
+            <ion-icon [name]="cat.icon"></ion-icon>
+          </div>
+          <span class="cat-grid-label">{{ cat.label }}</span>
+          <span class="cat-grid-count">{{ cat.count }}</span>
+        </button>
+        }
+      </div>
+    </div>
+
+    <!-- PRODUCTS SECTION -->
+    <div class="wrap">
+      @let displayed = filteredProducts | search : searchQuery;
+
+      <div class="section-header">
+        <span class="discription">
+          {{ activeCat === 1 ? 'All Products' : activeCatLabel }}
+        </span>
+        <span class="result-count">{{ displayed.length }} items</span>
+      </div>
+
+      @if (displayed.length === 0) {
+      <div class="empty-state" (click)="resetFilters()">
+        <div class="es-orbit">
+          <div class="es-ring"></div>
+          <div class="es-center-icon">
+            <ion-icon name="search-outline"></ion-icon>
+          </div>
+          <div class="es-float es-float-1"><ion-icon name="shirt-outline"></ion-icon></div>
+          <div class="es-float es-float-2"><ion-icon name="bag-outline"></ion-icon></div>
+          <div class="es-float es-float-3"><ion-icon name="footsteps-outline"></ion-icon></div>
+        </div>
+        <h2 class="es-title">Nothing here yet</h2>
+        <p class="es-sub">
+          No products in <strong>{{ activeCatLabel }}</strong><br>match your current filters
+        </p>
+        <button class="es-btn" (click)="resetFilters(); $event.stopPropagation()">
+          <ion-icon name="sparkles-outline"></ion-icon>
+          Clear Filters &amp; Show All
+        </button>
+        <p class="es-hint">tap anywhere to reset</p>
+      </div>
+      }
+
+      @if (displayed.length > 0) {
+      <div class="products-grid">
+        @for (p of displayed; track p; let i = $index) {
+        <div class="product-card" [style.animation-delay]="(i * 0.04) + 's'" (click)="goToProduct(p)">
+          <div class="card-img-wrap">
+            <img [src]="p.image" [alt]="p.name" loading="lazy" />
+            <button class="fav-btn" [class.faved]="p.faved" (click)="toggleFav(p); $event.stopPropagation()">
+              <ion-icon [name]="p.faved ? 'heart' : 'heart-outline'"></ion-icon>
+            </button>
+            @if (p.badge || p.oldPrice) {
+            <div class="card-badge" [class.badge-new]="p.badge === 'NEW'" [class.badge-sale]="p.badge === 'SALE'"
+              [class.badge-hot]="p.badge === 'HOT'" [class.badge-discount]="!p.badge && !!p.oldPrice">
+              @if (p.badge) { {{ p.badge }} }
+              @if (p.oldPrice) { &nbsp;-{{ getDiscount(p.price, p.oldPrice!) }}% }
+            </div>
+            }
+          </div>
+          <div class="card-info">
+            <div class="card-top-row">
+              <span class="brand-label">{{ p.brand }}</span>
+              <div class="rating-badge">
+                <ion-icon name="star" class="star-icon"></ion-icon>
+                <span>{{ p.rating }}</span>
+              </div>
+            </div>
+            <div class="card-name-price">
+              <h3 class="product-name">{{ p.name }}</h3>
+              <div class="price-col">
+                <span class="price-now">${{ p.price.toFixed(2) }}</span>
+                @if (p.oldPrice) {
+                <span class="price-old">${{ p.oldPrice.toFixed(2) }}</span>
+                }
+              </div>
+            </div>
+            <div class="card-action-row">
+              <button class="card-cart-btn" [class.in-cart]="isInCart(p)"
+                (click)="toggleCart(p, $event); $event.stopPropagation()">
+                <ion-icon [name]="isInCart(p) ? 'cart' : 'cart-outline'"></ion-icon>
+                <span class="btn-label">{{ isInCart(p) ? 'Added' : 'Add to Cart' }}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        }
+      </div>
+      }
+
+    </div>
+  </div>
+</ion-content>
+
+<!-- SIDE MENU BACKDROP -->
+<div class="side-backdrop" [class.visible]="menuOpen" (click)="closeMenu()"></div>
+<!-- SIDE DRAWER -->
+<div class="side-drawer" [class.open]="menuOpen">
+  <div class="sd-head">
+    <img class="sd-avatar"
+      src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&h=80&fit=crop&auto=format" alt="User" />
+    <div class="sd-user">
+      <p class="sd-name">Sarah Jenkins</p>
+      <span class="sd-tier"><ion-icon name="diamond-outline"></ion-icon> Gold Member</span>
+    </div>
+    <button class="sd-close" (click)="closeMenu()"><ion-icon name="close-outline"></ion-icon></button>
+  </div>
+  <div class="sd-nav">
+    <div class="sd-item" (click)="closeMenu(); navigate('/home1')"><ion-icon
+        name="home"></ion-icon><span>Home</span></div>
+    <div class="sd-item active" (click)="closeMenu()"><ion-icon
+        name="compass"></ion-icon><span>Explore</span></div>
+    <div class="sd-item" (click)="closeMenu(); navigate('/favt')"><ion-icon
+        name="heart"></ion-icon><span>Favourites</span></div>
+    <div class="sd-item" (click)="closeMenu(); navigate('/cart')"><ion-icon
+        name="cart"></ion-icon><span>My Cart</span></div>
+    <div class="sd-item" (click)="closeMenu(); navigate('/profile')"><ion-icon
+        name="person"></ion-icon><span>Profile</span></div>
+  </div>
+  <div class="sd-divider"></div>
+  <div class="sd-nav">
+    <div class="sd-item" (click)="closeMenu(); navigate('/order-status')"><ion-icon
+        name="bag-handle"></ion-icon><span>My Orders</span></div>
+    <div class="sd-item" (click)="closeMenu(); navigate(null)"><ion-icon
+        name="help-circle-outline"></ion-icon><span>Help & Support</span></div>
+  </div>
+  <div class="sd-divider"></div>
+  <div class="sd-nav">
+    <div class="sd-item danger" (click)="closeMenu(); navigate('/sign-in')"><ion-icon
+        name="log-out-outline"></ion-icon><span>Sign Out</span></div>
+  </div>
+  <div class="sd-footer">
+    <p class="sd-version">LUXE v2.0 · Premium Fashion</p>
+  </div>
+</div>
+
+<!-- FILTER BACKDROP -->
+<div class="filter-backdrop" [class.visible]="filterOpen" (click)="closeFilter()"></div>
+
+<!-- FILTER DRAWER -->
+<div class="filter-drawer" [class.open]="filterOpen">
+  <div class="fd-handle"></div>
+  <div class="fd-header">
+    <span class="fd-title">Filters</span>
+    <button class="fd-reset" (click)="resetFilters()">Reset All</button>
+  </div>
+  <div class="fd-body">
+    <div class="fd-section">
+      <span class="fd-label">Sort By</span>
+      <div class="fd-chips">
+        @for(s of sortOptions; track s){
+        <button class="fd-chip" [class.active]="sortBy === s" (click)="setSortBy(s)">{{ s }}</button>
+        }
+      </div>
+    </div>
+    <div class="fd-section">
+      <span class="fd-label">Category</span>
+      <div class="fd-chips fd-chips-cat">
+        @for(cat of categories; track cat.id){
+        <button class="fd-chip fd-chip-cat" [class.active]="activeCat === cat.id" (click)="setActiveCat(cat.id)">
+          <ion-icon [name]="cat.icon"></ion-icon>
+          {{ cat.label }}
+        </button>
+        }
+      </div>
+    </div>
+    <div class="fd-section">
+      <span class="fd-label">Price Range</span>
+      <div class="fd-chips">
+        @for(p of priceOptions; track p){
+        <button class="fd-chip" [class.active]="priceFilter === p.key" (click)="setPriceFilter(p.key)">{{ p.label
+          }}</button>
+        }
+      </div>
+    </div>
+    <div class="fd-section">
+      <span class="fd-label">Minimum Rating</span>
+      <div class="fd-chips">
+        @for(r of ratingOptions; track r){
+        <button class="fd-chip" [class.active]="ratingFilter === r" (click)="setRatingFilter(r)">
+          @if (r > 0) {
+          <ion-icon name="star"></ion-icon>
+          }
+          {{ r === 0 ? 'Any' : r + '+' }}
+        </button>
+        }
+      </div>
+    </div>
+    <div class="fd-section">
+      <span class="fd-label">Tag</span>
+      <div class="fd-chips">
+        @for(b of badgeOptions; track b){
+        <button class="fd-chip" [class.active]="badgeFilter === b" [class.chip-new]="b === 'NEW'"
+          [class.chip-sale]="b === 'SALE'" [class.chip-hot]="b === 'HOT'" (click)="setBadgeFilter(b)">{{ b === '' ?
+          'All' : b }}</button>
+        }
+      </div>
+    </div>
+    <div class="fd-section">
+      <span class="fd-label">Price Order</span>
+      <div class="fd-chips">
+        <button class="fd-chip" [class.active]="sortBy === 'Price ↑'" (click)="setSortBy('Price ↑')">
+          <ion-icon name="arrow-up-outline"></ion-icon> Low → High
+        </button>
+        <button class="fd-chip" [class.active]="sortBy === 'Price ↓'" (click)="setSortBy('Price ↓')">
+          <ion-icon name="arrow-down-outline"></ion-icon> High → Low
+        </button>
+      </div>
+    </div>
+    <div class="fd-section">
+      <span class="fd-label">Name Order</span>
+      <div class="fd-chips">
+        <button class="fd-chip" [class.active]="sortBy === 'A → Z'" (click)="setSortBy('A → Z')">A → Z</button>
+        <button class="fd-chip" [class.active]="sortBy === 'Z → A'" (click)="setSortBy('Z → A')">Z → A</button>
+      </div>
+    </div>
+  </div>
+  <div class="fd-footer">
+    <button class="fd-apply" (click)="applyFilters()">
+      Show {{ (filteredProducts | search : searchQuery).length }} Results
+    </button>
+  </div>
+</div>
+
+<!-- FOOTER NAV -->
+<app-navbar></app-navbar>

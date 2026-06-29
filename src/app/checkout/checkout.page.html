@@ -1,0 +1,359 @@
+<ion-content [fullscreen]="true" [scrollEvents]="true" (ionScroll)="onScroll($event)">
+
+<div class="checkout-root">
+
+  <!-- ══════════════ NAVBAR (with stepper + progress) ══════════════ -->
+  <div class="co-header" [class.shadow]="isScrolled">
+
+    <!-- Top row: back · title · cart badge -->
+    <div class="header-row">
+      <button class="back-btn" (click)="goBack()">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </button>
+      <div class="co-title-wrap">
+        <ion-icon name="bag-handle" class="co-bag-icon"></ion-icon>
+        <h1 class="co-title">Checkout</h1>
+      </div>
+      <div class="header-cart-badge" [class.has-items]="cartItems.length > 0">
+        <ion-icon name="cart-outline"></ion-icon>
+        @if (cartItems.length > 0) {
+          <span class="hcb-count">{{ cartItems.length }}</span>
+        }
+      </div>
+    </div>
+
+    <!-- Step pills row -->
+    <div class="step-pills">
+      @for (step of steps; track step; let i = $index; let last = $last) {
+        <div class="step-pill"
+          [class.done]="currentStep > i + 1"
+          [class.active]="currentStep === i + 1"
+          [class.locked]="currentStep < i + 1"
+          (click)="goToStep(i + 1)">
+          <div class="sp-circle">
+            @if (currentStep > i + 1) { <ion-icon name="checkmark-outline"></ion-icon> }
+            @else { <ion-icon [name]="stepIcons[i]"></ion-icon> }
+          </div>
+          <span class="sp-label">{{ step }}</span>
+        </div>
+        @if (!last) {
+          <div class="sp-connector">
+            <div class="sp-fill" [class.filled]="currentStep > i + 1"></div>
+          </div>
+        }
+      }
+    </div>
+
+  </div><!-- /co-header -->
+
+  <!-- ══════════════ TWO-COLUMN LAYOUT ══════════════ -->
+  <div class="co-layout">
+
+    <!-- ── LEFT: FORMS ── -->
+    <div class="co-left">
+      <div class="co-left-inner">
+
+        <!-- DELIVERY ADDRESS -->
+        <section class="co-section" style="animation-delay:0.05s">
+          <div class="section-row">
+            <div class="section-heading-wrap">
+              <div class="section-dot"></div>
+              <h2 class="section-heading">Delivery Address</h2>
+            </div>
+            <button class="add-new-btn" (click)="addAddress()">
+              <ion-icon name="add-circle-outline"></ion-icon>Add New
+            </button>
+          </div>
+
+          @for (addr of addresses; track addr; let i = $index) {
+            <div class="address-card" [class.selected]="selectedAddress === i" [class.confirming]="confirmDeleteIndex === i" [class.new-entry]="newlyAddedIndex === i" (click)="selectAddress(i)">
+              <div class="addr-check" [class.visible]="selectedAddress === i">
+                <ion-icon name="checkmark-outline"></ion-icon>
+              </div>
+              <div class="addr-left">
+                <div class="addr-pin" [class.active]="selectedAddress === i">
+                  <ion-icon name="location-outline"></ion-icon>
+                </div>
+                <div class="addr-text">
+                  <span class="addr-type">{{ addr.type }}</span>
+                  <span class="addr-name">{{ addr.name }}</span>
+                  <span class="addr-line">{{ addr.line1 }}</span>
+                  <span class="addr-line">{{ addr.line2 }}</span>
+                </div>
+              </div>
+              <div class="addr-actions">
+                <button class="edit-btn" (click)="editAddress(i, $event)">
+                  <ion-icon name="pencil-outline"></ion-icon>
+                </button>
+                <button class="edit-btn delete-btn" (click)="requestDeleteAddress(i, $event)">
+                  <ion-icon name="trash-outline"></ion-icon>
+                </button>
+              </div>
+
+              @if (confirmDeleteIndex === i) {
+                <div class="addr-confirm" (click)="$event.stopPropagation()">
+                  <span class="addr-confirm-text">
+                    <ion-icon name="alert-circle-outline"></ion-icon> Remove this address?
+                  </span>
+                  <div class="addr-confirm-actions">
+                    <button class="addr-confirm-cancel" (click)="cancelDeleteAddress($event)">Cancel</button>
+                    <button class="addr-confirm-remove" (click)="deleteAddress(i, $event)">
+                      <ion-icon name="trash-outline"></ion-icon> Remove
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+
+        </section>
+
+        <!-- DELIVERY METHOD -->
+        <section class="co-section" style="animation-delay:0.12s">
+          <div class="section-heading-wrap">
+            <div class="section-dot"></div>
+            <h2 class="section-heading">Delivery Method</h2>
+          </div>
+          @for (m of methods; track m; let i = $index) {
+            <div class="method-card" [class.selected]="selectedMethod === i" (click)="selectMethod(i)">
+              <div class="method-radio" [class.checked]="selectedMethod === i">
+                @if (selectedMethod === i) { <div class="radio-dot"></div> }
+              </div>
+              <div class="method-icon-wrap" [class.active]="selectedMethod === i">
+                <ion-icon [name]="methodIcons[i]"></ion-icon>
+              </div>
+              <div class="method-info">
+                <span class="method-name">{{ m.name }}</span>
+                <span class="method-sub">{{ m.sub }}</span>
+                <span class="method-eta" [class.active]="selectedMethod === i">
+                  <ion-icon name="calendar-outline"></ion-icon> Arrives {{ estimateDelivery(i) }}
+                </span>
+              </div>
+              <span class="method-price" [class.free]="m.price===0" [class.brand]="selectedMethod===i && m.price>0">
+                {{ m.price === 0 ? 'Free' : '$' + m.price.toFixed(2) }}
+              </span>
+            </div>
+          }
+        </section>
+
+        <div style="height:24px"></div>
+      </div>
+    </div><!-- /co-left -->
+
+    <!-- ── RIGHT: SUMMARY ── -->
+    <div class="co-right">
+      <div class="co-right-inner">
+
+        <!-- SUMMARY CARD -->
+        <div class="summary-card">
+          <div class="sc-header">
+            <h4 class="sc-title">Order Summary</h4>
+            <span class="sc-badge">{{ cartItems.length }} items</span>
+          </div>
+
+          <!-- PROMO CODE -->
+          <div class="promo-block">
+            @if (appliedPromo) {
+              <div class="promo-applied">
+                <div class="promo-applied-icon"><ion-icon name="pricetag"></ion-icon></div>
+                <div class="promo-applied-text">
+                  <span class="promo-applied-code">{{ appliedPromo.code }}</span>
+                  <span class="promo-applied-msg">{{ appliedPromo.message }}</span>
+                </div>
+                <button class="promo-remove" (click)="removePromo()">
+                  <ion-icon name="close-outline"></ion-icon>
+                </button>
+              </div>
+            } @else {
+              <div class="promo-input-row">
+                <ion-icon name="pricetag-outline" class="promo-icon"></ion-icon>
+                <input class="promo-input" type="text" placeholder="Have a promo code?"
+                  [(ngModel)]="promoInput" (keyup.enter)="applyPromo()" />
+                <button class="promo-apply-btn" [class.btn-disabled]="!promoInput.trim()" (click)="applyPromo()">Apply</button>
+              </div>
+              @if (promoMsg) {
+                <p class="promo-msg" [class.success]="promoSuccess">
+                  <ion-icon [name]="promoSuccess ? 'checkmark-circle-outline' : 'alert-circle-outline'"></ion-icon>
+                  {{ promoMsg }}
+                </p>
+              }
+            }
+          </div>
+
+          <div class="sc-rows">
+            <div class="sc-row">
+              <span class="sc-label">Subtotal</span>
+              <span class="sc-val">${{ subtotal.toFixed(2) }}</span>
+            </div>
+            <div class="sc-row">
+              <span class="sc-label">Shipping</span>
+              <span class="sc-val" [class.free-text]="shippingCost === 0">
+                {{ shippingCost === 0 ? 'Free' : '$' + shippingCost.toFixed(2) }}
+              </span>
+            </div>
+            @if (discount > 0) {
+              <div class="sc-row sc-discount">
+                <span><ion-icon name="pricetag-outline"></ion-icon> {{ appliedPromo?.code }}</span>
+                <span>−${{ discount.toFixed(2) }}</span>
+              </div>
+            }
+            <div class="sc-divider"></div>
+            <div class="sc-row sc-total">
+              <span>Total</span>
+              <span class="sc-total-val">${{ total.toFixed(2) }}</span>
+            </div>
+          </div>
+
+          @if (checkoutError) {
+            <div class="checkout-error">
+              <ion-icon name="alert-circle-outline"></ion-icon>{{ checkoutError }}
+            </div>
+          }
+
+          <button class="cta-btn" [class.cta-disabled]="!canContinue" (click)="continueToPayment()">
+            <span class="cta-text">Continue to Payment</span>
+            <div class="cta-icon-wrap">
+              <ion-icon name="arrow-forward-outline"></ion-icon>
+            </div>
+          </button>
+
+          <div class="secure-note">
+            <ion-icon name="shield-checkmark-outline"></ion-icon>
+            <span>Secure &amp; encrypted checkout</span>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /co-right -->
+
+  </div><!-- /co-layout -->
+
+  <!-- ══════════════ MOBILE STICKY SUMMARY ══════════════ -->
+  <div class="summary-sheet" [class.elevated]="isScrolled">
+    <!-- PROMO CODE (mobile) -->
+    <div class="promo-block promo-block-mobile">
+      @if (appliedPromo) {
+        <div class="promo-applied">
+          <div class="promo-applied-icon"><ion-icon name="pricetag"></ion-icon></div>
+          <div class="promo-applied-text">
+            <span class="promo-applied-code">{{ appliedPromo.code }}</span>
+            <span class="promo-applied-msg">{{ appliedPromo.message }}</span>
+          </div>
+          <button class="promo-remove" (click)="removePromo()">
+            <ion-icon name="close-outline"></ion-icon>
+          </button>
+        </div>
+      } @else {
+        <div class="promo-input-row">
+          <ion-icon name="pricetag-outline" class="promo-icon"></ion-icon>
+          <input class="promo-input" type="text" placeholder="Have a promo code?"
+            [(ngModel)]="promoInput" (keyup.enter)="applyPromo()" />
+          <button class="promo-apply-btn" [class.btn-disabled]="!promoInput.trim()" (click)="applyPromo()">Apply</button>
+        </div>
+        @if (promoMsg) {
+          <p class="promo-msg" [class.success]="promoSuccess">
+            <ion-icon [name]="promoSuccess ? 'checkmark-circle-outline' : 'alert-circle-outline'"></ion-icon>
+            {{ promoMsg }}
+          </p>
+        }
+      }
+    </div>
+
+    <div class="summary-rows">
+      <div class="sum-row">
+        <span class="sum-label">Subtotal</span>
+        <span class="sum-val">${{ subtotal.toFixed(2) }}</span>
+      </div>
+      <div class="sum-row">
+        <span class="sum-label">Shipping</span>
+        <span class="sum-val" [class.free-text]="shippingCost === 0">
+          {{ shippingCost === 0 ? 'Free' : '$' + shippingCost.toFixed(2) }}
+        </span>
+      </div>
+      @if (discount > 0) {
+        <div class="sum-row discount-row">
+          <span class="sum-label discount-label">Discount ({{ appliedPromo?.code }})</span>
+          <span class="sum-val discount-val">−${{ discount.toFixed(2) }}</span>
+        </div>
+      }
+      <div class="sum-divider"></div>
+      <div class="sum-row total-row">
+        <span class="total-label">Total</span>
+        <span class="total-val">${{ total.toFixed(2) }}</span>
+      </div>
+    </div>
+
+    @if (checkoutError) {
+      <div class="checkout-error">
+        <ion-icon name="alert-circle-outline"></ion-icon>{{ checkoutError }}
+      </div>
+    }
+
+    <button class="cta-btn" [class.cta-disabled]="!canContinue" (click)="continueToPayment()">
+      <span class="cta-text">Continue to Payment</span>
+      <div class="cta-icon-wrap"><ion-icon name="arrow-forward-outline"></ion-icon></div>
+    </button>
+  </div>
+
+</div>
+</ion-content>
+
+<!-- ══════════════ ADDRESS BOTTOM SHEET ══════════════ -->
+@if (addrSheetOpen) {
+  <div class="addr-sheet-backdrop" (click)="cancelAddressForm()"></div>
+  <div class="addr-sheet">
+    <div class="addr-sheet-handle"></div>
+
+    <div class="addr-sheet-top">
+      <div class="addr-sheet-heading">
+        <div class="addr-sheet-pin">
+          <ion-icon name="location-outline"></ion-icon>
+        </div>
+        <span>{{ editingIndex !== null ? 'Edit Address' : 'Add New Address' }}</span>
+      </div>
+      <button class="addr-sheet-close" (click)="cancelAddressForm()">
+        <ion-icon name="close-outline"></ion-icon>
+      </button>
+    </div>
+
+    <div class="addr-type-row">
+      <button class="type-chip" [class.active]="newAddress.type==='Home'" (click)="newAddress.type='Home'">
+        <ion-icon name="home-outline"></ion-icon> Home
+      </button>
+      <button class="type-chip" [class.active]="newAddress.type==='Work'" (click)="newAddress.type='Work'">
+        <ion-icon name="briefcase-outline"></ion-icon> Work
+      </button>
+      <button class="type-chip" [class.active]="newAddress.type==='Other'" (click)="newAddress.type='Other'">
+        <ion-icon name="location-outline"></ion-icon> Other
+      </button>
+    </div>
+
+    <div class="field-wrap">
+      <input id="sf-name" class="addr-input" type="text" placeholder=" " [(ngModel)]="newAddress.name" />
+      <label class="field-label" for="sf-name">Full Name</label>
+    </div>
+    <div class="field-wrap">
+      <input id="sf-line1" class="addr-input" type="text" placeholder=" " [(ngModel)]="newAddress.line1" />
+      <label class="field-label" for="sf-line1">Street Address</label>
+    </div>
+    <div class="field-wrap">
+      <input id="sf-line2" class="addr-input" type="text" placeholder=" " [(ngModel)]="newAddress.line2" />
+      <label class="field-label" for="sf-line2">City, State &amp; ZIP</label>
+    </div>
+
+    @if (addrFormError) {
+      <div class="addr-form-error">
+        <ion-icon name="alert-circle-outline"></ion-icon>{{ addrFormError }}
+      </div>
+    }
+
+    <div class="addr-form-actions">
+      <button class="addr-cancel-btn" (click)="cancelAddressForm()">Cancel</button>
+      <button class="addr-save-btn"
+        [class.btn-disabled]="!newAddress.name.trim()||!newAddress.line1.trim()||!newAddress.line2.trim()"
+        (click)="saveNewAddress()">
+        <ion-icon name="checkmark-outline"></ion-icon> Save Address
+      </button>
+    </div>
+  </div>
+}

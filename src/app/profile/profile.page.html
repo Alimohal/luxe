@@ -1,0 +1,1105 @@
+<ion-content [fullscreen]="true" (ionScroll)="onScroll($event)" [scrollEvents]="true">
+  <div class="main">
+
+    <!-- NAVBAR -->
+    <div class="navbar" [class.scrolled]="isScrolled">
+      <ion-icon name="menu-outline" class="nav-icon" (click)="openMenu()"></ion-icon>
+      <div class="nav-center">
+        <ion-icon name="bag-handle" class="bag-icon"></ion-icon>
+        <span class="logo">LUXE</span>
+      </div>
+      <ion-icon name="sparkles-outline" class="nav-icon"></ion-icon>
+    </div>
+
+    <!-- HERO CARD -->
+    <div class="hero-card"
+      [style]="heroCardStyle"
+      (mousemove)="onHeroMouseMove($event)"
+      (mouseleave)="onHeroMouseLeave()"
+      (touchmove)="onHeroTouchMove($event)"
+      (touchend)="onHeroTouchEnd()">
+      <div class="card-glare" [style]="heroGlareStyle"></div>
+
+      <div class="hero-content">
+        <div class="avatar-wrap" [class.pressed]="avatarPressed"
+          (mousedown)="avatarPressed=true" (mouseleave)="avatarPressed=false"
+          (mouseup)="avatarPressed=false" (touchstart)="avatarPressed=true"
+          (touchend)="avatarPressed=false"
+          (click)="openPickerOptions()">
+          <img class="avatar-img"
+            [src]="profileImage || 'assets/default-avatar.svg'"
+            (error)="onAvatarError()"
+            alt="Profile" />
+          <div class="avatar-ring"></div>
+          <div class="avatar-ring ring2"></div>
+          <div class="avatar-camera">
+            <ion-icon name="camera-outline"></ion-icon>
+          </div>
+          <div class="avatar-verified">
+            <svg viewBox="0 0 24 24" width="11" height="11" fill="white">
+              <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="user-info">
+
+          <!-- NAME -->
+          <div class="info-field" [class.editing]="editingName" [class.saved]="nameSaved">
+            @if (!editingName) {
+              <div class="info-display" (click)="startInline('name')">
+                <h2 class="user-name">{{ displayName }}</h2>
+                <span class="info-edit-icon"><ion-icon name="create-outline"></ion-icon></span>
+              </div>
+            } @else {
+              <div class="info-input-wrap">
+                <input class="info-input name-input" [(ngModel)]="draftName"
+                  (blur)="commitInline('name')" (keyup.enter)="commitInline('name')" />
+                <button class="info-tick" (mousedown)="$event.preventDefault()" (click)="commitInline('name')">
+                  <ion-icon name="checkmark-outline"></ion-icon>
+                </button>
+              </div>
+            }
+          </div>
+
+          <!-- EMAIL -->
+          <div class="info-field" [class.editing]="editingEmail">
+            @if (!editingEmail) {
+              <div class="info-display" (click)="startInline('email')">
+                @if (userEmail) {
+                  <p class="user-email">{{ userEmail }}</p>
+                }
+                <span class="info-edit-icon sm"><ion-icon name="create-outline"></ion-icon></span>
+              </div>
+            } @else {
+              <div class="info-input-wrap">
+                <input class="info-input email-input" type="email" [(ngModel)]="draftEmail"
+                  (blur)="commitInline('email')" (keyup.enter)="commitInline('email')" />
+                <button class="info-tick" (mousedown)="$event.preventDefault()" (click)="commitInline('email')">
+                  <ion-icon name="checkmark-outline"></ion-icon>
+                </button>
+              </div>
+            }
+          </div>
+
+          <!-- TIER BADGE + TOOLTIP -->
+          <div class="tier-badge-wrap">
+            <div class="tier-badge" [class.tip-open]="tierTooltip"
+              (click)="tierTooltip = !tierTooltip">
+              <ion-icon name="diamond-outline"></ion-icon>
+              <span>{{ membershipTier }} Member</span>
+              <ion-icon name="chevron-forward-outline" class="tier-chev"
+                [class.rotated]="tierTooltip"></ion-icon>
+            </div>
+            @if (tierTooltip) {
+              <div class="tier-tip">
+                <div class="tt-row">
+                  <span class="tt-k">Current Tier</span>
+                  <span class="tt-v gold">{{ membershipTier }}</span>
+                </div>
+                <div class="tt-row">
+                  <span class="tt-k">Points</span>
+                  <span class="tt-v">{{ points | number }} / {{ pointsTarget | number }}</span>
+                </div>
+                @if (membershipTier !== 'Platinum') {
+                <div class="tt-row last">
+                  <span class="tt-k">Next Tier</span>
+                  <span class="tt-v plat">{{ nextTier }}</span>
+                </div>
+                }
+                @if (membershipCode) {
+                <div class="tt-row last">
+                  <span class="tt-k">Member Code</span>
+                  <span class="tt-v gold">{{ membershipCode }}</span>
+                </div>
+                }
+              </div>
+            }
+          </div>
+
+        </div>
+
+        <div class="hero-actions">
+          <button class="edit-fab" (click)="openEdit()">
+            <ion-icon name="create-outline"></ion-icon>
+            <span class="edit-fab-label">Edit</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- STATS -->
+      <div class="stats-row">
+        <div class="stat-item" (click)="navigate('/order-status')">
+          <span class="stat-value">{{ displayOrders }}</span>
+          <span class="stat-label">Orders</span>
+          <div class="stat-bar"></div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item" (click)="navigate('/favt')">
+          <span class="stat-value">{{ displayFavs }}</span>
+          <span class="stat-label">Favourites</span>
+          <div class="stat-bar"></div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-value">{{ displayReviews }}</span>
+          <span class="stat-label">Reviews</span>
+          <div class="stat-bar"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOYALTY CARD -->
+    <div class="loyalty-card">
+      <div class="loyalty-header">
+        <div class="loyalty-left">
+          <ion-icon name="trophy-outline" class="loyalty-icon"></ion-icon>
+          <div>
+            <p class="loyalty-title">{{ membershipTier }} Member</p>
+            @if (membershipTier !== 'Platinum') {
+              <p class="loyalty-sub">{{ ptsToNextTier | number }} pts to {{ nextTier }}</p>
+            } @else {
+              <p class="loyalty-sub">Maximum tier reached!</p>
+            }
+          </div>
+        </div>
+        <div class="loyalty-pts">
+          <span class="pts-num">{{ points | number }}</span>
+          <span class="pts-label">pts</span>
+        </div>
+      </div>
+      <div class="loyalty-bar-wrap">
+        <div class="loyalty-bar-bg">
+          <div class="loyalty-bar-fill" [style.width]="loyaltyReady ? pointsPct + '%' : '0%'">
+            <div class="bar-shimmer"></div>
+          </div>
+        </div>
+        <div class="loyalty-tiers">
+          <span class="tier-dot gold">{{ membershipTier }}</span>
+          @if (membershipTier !== 'Platinum') {
+            <span class="tier-dot platinum">{{ nextTier }}</span>
+          }
+        </div>
+      </div>
+      <p class="loyalty-hint">
+        <ion-icon name="flash-outline"></ion-icon>
+        Earn 10 points for every $1 spent!
+      </p>
+    </div>
+
+    <!-- ACHIEVEMENTS -->
+    <div class="section-label">Achievements</div>
+    <div class="achievements-scroll">
+      @for (a of achievements; track a; let i = $index) {
+        <div class="achievement-chip"
+          [style.animation-delay]="(i * 0.07) + 's'"
+          [class.locked]="!isUnlocked(i)">
+          <div class="ach-icon-wrap"
+            [style.background]="isUnlocked(i) ? a.color + '18' : '#f1f5f9'">
+            <ion-icon [name]="isUnlocked(i) ? a.icon : 'lock-closed-outline'"
+              [style.color]="isUnlocked(i) ? a.color : '#cbd5e1'"></ion-icon>
+          </div>
+          <span class="ach-label">{{ a.label }}</span>
+        </div>
+      }
+    </div>
+
+    <!-- PROMO CARD -->
+    @if (membershipCode) {
+    <div class="promo-card" (click)="copyPromo()" [class.copied]="promoCopied">
+      <div class="promo-left">
+        <ion-icon name="gift-outline" class="promo-icon"></ion-icon>
+        <div>
+          <p class="promo-title">{{ membershipTier }} Member Offer</p>
+          <p class="promo-sub">Use code in cart for your discount</p>
+        </div>
+      </div>
+      <div class="promo-code">
+        <span class="code-text">{{ membershipCode }}</span>
+        <div class="copy-btn" [class.copied]="promoCopied">
+          <ion-icon [name]="promoCopied ? 'checkmark-outline' : 'copy-outline'"></ion-icon>
+          <span>{{ promoCopied ? 'Copied!' : 'Copy' }}</span>
+        </div>
+      </div>
+    </div>
+    } @else {
+    <div class="promo-card promo-locked">
+      <div class="promo-left">
+        <ion-icon name="lock-closed-outline" class="promo-icon"></ion-icon>
+        <div>
+          <p class="promo-title">Member Discount</p>
+          <p class="promo-sub">Reach Silver (1,000 pts) to unlock</p>
+        </div>
+      </div>
+      <div class="promo-code">
+        <span class="code-text" style="color:#cbd5e1">••••••</span>
+      </div>
+    </div>
+    }
+
+    @if (isAdmin) {
+      <!-- PUSH NOTIFICATIONS (admin only) -->
+      <div class="section-label">Notifications</div>
+      <div class="notif-card" (click)="openNotifSheet()">
+        <div class="notif-card-left">
+          <div class="notif-card-icon amber">
+            <ion-icon name="notifications-outline"></ion-icon>
+          </div>
+          <div>
+            <p class="notif-card-label">Push Notifications</p>
+            <p class="notif-card-desc">Order updates & offers</p>
+          </div>
+        </div>
+        <div class="notif-card-right">
+          <div class="notif-status-dot" [class.on]="notifPush"></div>
+          <span class="notif-status-text" [class.on]="notifPush">{{ notifPush ? 'On' : 'Off' }}</span>
+          <ion-icon name="chevron-forward-outline" class="notif-card-chev"></ion-icon>
+        </div>
+      </div>
+
+      <!-- CHAT SUPPORT INBOX (admin only) -->
+      <div class="section-label">Chat Support</div>
+      <div class="notif-card" (click)="openChatSupportSheet()">
+        <div class="notif-card-left">
+          <div class="notif-card-icon pink">
+            <ion-icon name="headset-outline"></ion-icon>
+          </div>
+          <div>
+            <p class="notif-card-label">Customer Queries</p>
+            <p class="notif-card-desc">
+              {{ chatList.length === 0 ? 'No conversations yet' : (chatList.length + ' conversation' + (chatList.length === 1 ? '' : 's')) }}
+            </p>
+          </div>
+        </div>
+        <div class="notif-card-right">
+          @if (totalUnread > 0) {
+            <span class="notif-total-badge">{{ totalUnread > 9 ? '9+' : totalUnread }}</span>
+          }
+          <ion-icon name="chevron-forward-outline" class="notif-card-chev"></ion-icon>
+        </div>
+      </div>
+    } @else {
+      <!-- LIVE CHAT SUPPORT (everyone else) -->
+      <div class="section-label">Support</div>
+      <div class="notif-card" (click)="openSupportChat()">
+        <div class="notif-card-left">
+          <div class="notif-card-icon teal">
+            <ion-icon name="chatbubbles-outline"></ion-icon>
+          </div>
+          <div>
+            <p class="notif-card-label">Live Chat Support</p>
+            <p class="notif-card-desc">Ask us anything about your order</p>
+          </div>
+        </div>
+        <div class="notif-card-right">
+          @if (totalUnread > 0) {
+            <span class="notif-total-badge">{{ totalUnread > 9 ? '9+' : totalUnread }}</span>
+          }
+          <ion-icon name="chevron-forward-outline" class="notif-card-chev"></ion-icon>
+        </div>
+      </div>
+    }
+
+    <!-- CALL PERMISSION BANNERS (Android only — shown to all users) -->
+    @if (callPermissionNeeded) {
+      <div class="ns-call-permission-banner profile-perm-banner">
+        <ion-icon name="alert-circle-outline"></ion-icon>
+        <span>Allow full-screen alerts so incoming calls pop up even when the app is closed.</span>
+        <button (click)="openCallPermissionSettings()">Allow</button>
+      </div>
+    }
+    @if (overlayPermissionNeeded) {
+      <div class="ns-call-permission-banner profile-perm-banner">
+        <ion-icon name="alert-circle-outline"></ion-icon>
+        <span>Allow "Display over other apps" so calls appear on screen like WhatsApp.</span>
+        <button (click)="openOverlaySettings()">Allow</button>
+      </div>
+    }
+
+    <!-- PREFERENCES -->
+    <div class="section-label">Preferences</div>
+    <div class="toggles-card">
+
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <div class="toggle-icon-wrap">
+            <ion-icon name="mail-outline"></ion-icon>
+          </div>
+          <div>
+            <p class="toggle-label">Email Updates</p>
+            <p class="toggle-desc">Weekly newsletter</p>
+          </div>
+        </div>
+        <div class="toggle-switch" [class.on]="notifEmail" (click)="notifEmail = !notifEmail">
+          <div class="toggle-thumb"></div>
+        </div>
+      </div>
+
+      <div class="toggle-divider"></div>
+
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <div class="toggle-icon-wrap">
+            <ion-icon name="moon-outline"></ion-icon>
+          </div>
+          <div>
+            <p class="toggle-label">Dark Mode</p>
+            <p class="toggle-desc">Easy on the eyes</p>
+          </div>
+        </div>
+        <div class="toggle-switch" [class.on]="darkMode" (click)="darkMode = !darkMode">
+          <div class="toggle-thumb"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- MENU LIST -->
+    <div class="section-label">Account</div>
+    <div class="menu-section">
+
+      <div class="menu-item" style="animation-delay:0.05s" (click)="navigate('/order-status')">
+        <div class="menu-icon-wrap" style="background:rgba(3,54,61,0.09)">
+          <ion-icon name="bag-outline" style="color:#03363D"></ion-icon>
+        </div>
+        <div class="menu-text">
+          <span class="menu-label">My Orders</span>
+          <span class="menu-desc">Track & view your orders</span>
+        </div>
+        <div class="menu-right">
+          <span class="menu-badge">3</span>
+          <ion-icon name="chevron-forward-outline" class="menu-arrow"></ion-icon>
+        </div>
+      </div>
+
+      <div class="menu-item" style="animation-delay:0.10s" (click)="navigate('/checkout')">
+        <div class="menu-icon-wrap" style="background:rgba(59,130,246,0.09)">
+          <ion-icon name="location-outline" style="color:#3b82f6"></ion-icon>
+        </div>
+        <div class="menu-text">
+          <span class="menu-label">Delivery Addresses</span>
+          <span class="menu-desc">Manage saved addresses</span>
+        </div>
+        <ion-icon name="chevron-forward-outline" class="menu-arrow"></ion-icon>
+      </div>
+
+      <div class="menu-item" style="animation-delay:0.15s" (click)="navigate('/payment')">
+        <div class="menu-icon-wrap" style="background:rgba(16,185,129,0.09)">
+          <ion-icon name="card-outline" style="color:#10b981"></ion-icon>
+        </div>
+        <div class="menu-text">
+          <span class="menu-label">Payment Methods</span>
+          <span class="menu-desc">Cards & digital wallets</span>
+        </div>
+        <ion-icon name="chevron-forward-outline" class="menu-arrow"></ion-icon>
+      </div>
+
+      <div class="menu-item" style="animation-delay:0.20s" (click)="navigate('/favt')">
+        <div class="menu-icon-wrap" style="background:rgba(168,85,247,0.09)">
+          <ion-icon name="heart-outline" style="color:#a855f7"></ion-icon>
+        </div>
+        <div class="menu-text">
+          <span class="menu-label">Wishlist</span>
+          <span class="menu-desc">Your saved items</span>
+        </div>
+        <ion-icon name="chevron-forward-outline" class="menu-arrow"></ion-icon>
+      </div>
+
+      <div class="menu-item" style="animation-delay:0.25s" (click)="openDeviceInfo()">
+        <div class="menu-icon-wrap" style="background:rgba(99,102,241,0.09)">
+          <ion-icon name="phone-portrait-outline" style="color:#6366f1"></ion-icon>
+        </div>
+        <div class="menu-text">
+          <span class="menu-label">Device Info</span>
+          <span class="menu-desc">Hardware & system details</span>
+        </div>
+        <ion-icon name="chevron-forward-outline" class="menu-arrow"></ion-icon>
+      </div>
+
+    </div>
+
+    <div class="menu-section signout-section">
+      <div class="menu-item signout" (click)="navigate('/sign-in')">
+        <div class="menu-icon-wrap danger">
+          <ion-icon name="log-out-outline"></ion-icon>
+        </div>
+        <div class="menu-text">
+          <span class="menu-label danger-label">Sign Out</span>
+          <span class="menu-desc">See you soon!</span>
+        </div>
+        <ion-icon name="chevron-forward-outline" class="menu-arrow"></ion-icon>
+      </div>
+    </div>
+
+    <div class="bottom-spacer"></div>
+  </div>
+</ion-content>
+
+<!-- SIDE MENU BACKDROP -->
+<div class="side-backdrop" [class.visible]="menuOpen" (click)="closeMenu()"></div>
+<!-- SIDE DRAWER -->
+<div class="side-drawer" [class.open]="menuOpen">
+  <div class="sd-head">
+    <img class="sd-avatar" [src]="profileImage || 'assets/default-avatar.svg'" (error)="onAvatarError()" alt="User" />
+    <div class="sd-user">
+      <p class="sd-name">{{ userName }}</p>
+      <span class="sd-tier"><ion-icon name="diamond-outline"></ion-icon> Gold Member</span>
+    </div>
+    <button class="sd-close" (click)="closeMenu()"><ion-icon name="close-outline"></ion-icon></button>
+  </div>
+  <div class="sd-nav">
+    <div class="sd-item" (click)="closeMenu(); navigate('/home1')"><ion-icon name="home"></ion-icon><span>Home</span></div>
+    <div class="sd-item" (click)="closeMenu(); navigate('/explore1')"><ion-icon name="compass"></ion-icon><span>Explore</span></div>
+    <div class="sd-item" (click)="closeMenu(); navigate('/favt')"><ion-icon name="heart"></ion-icon><span>Favourites</span></div>
+    <div class="sd-item" (click)="closeMenu(); navigate('/cart')"><ion-icon name="cart"></ion-icon><span>My Cart</span></div>
+    <div class="sd-item active" (click)="closeMenu()"><ion-icon name="person"></ion-icon><span>Profile</span></div>
+  </div>
+  <div class="sd-divider"></div>
+  <div class="sd-nav">
+    <div class="sd-item" (click)="closeMenu(); navigate('/order-status')"><ion-icon name="bag-handle"></ion-icon><span>My Orders</span></div>
+    <div class="sd-item" (click)="closeMenu(); navigate(null)"><ion-icon name="help-circle-outline"></ion-icon><span>Help & Support</span></div>
+  </div>
+  <div class="sd-divider"></div>
+  <div class="sd-nav">
+    <div class="sd-item danger" (click)="closeMenu(); navigate('/sign-in')"><ion-icon name="log-out-outline"></ion-icon><span>Sign Out</span></div>
+  </div>
+  <div class="sd-footer"><p class="sd-version">LUXE v2.0 · Premium Fashion</p></div>
+</div>
+
+<!-- EDIT SHEET BACKDROP -->
+<div class="edit-backdrop" [class.visible]="editOpen" (click)="closeEdit()"></div>
+
+<!-- EDIT SHEET -->
+<div class="edit-sheet" [class.open]="editOpen">
+  <div class="es-handle"></div>
+  <div class="es-header">
+    <h3 class="es-title">Edit Profile</h3>
+    <button class="es-close" (click)="closeEdit()">
+      <ion-icon name="close-outline"></ion-icon>
+    </button>
+  </div>
+
+  <div class="es-avatar-row">
+    <div class="es-avatar-wrap" (click)="openPickerOptions()">
+      <img class="es-avatar"
+        [src]="profileImage || 'assets/default-avatar.svg'"
+        (error)="onAvatarError()"
+        alt="Profile" />
+      <div class="es-cam">
+        <ion-icon name="camera-outline"></ion-icon>
+      </div>
+    </div>
+    <p class="es-avatar-hint">Tap to change photo</p>
+  </div>
+
+  <div class="es-field">
+    <span class="es-field-label">Full Name</span>
+    <div class="es-input-wrap">
+      <ion-icon name="person-circle-outline" class="es-input-icon"></ion-icon>
+      <input class="es-input" type="text" placeholder="Your name" [(ngModel)]="draftName" />
+    </div>
+  </div>
+
+  <div class="es-field">
+    <span class="es-field-label">Email Address</span>
+    <div class="es-input-wrap">
+      <ion-icon name="mail-outline" class="es-input-icon"></ion-icon>
+      <input class="es-input" type="email" placeholder="your@email.com" [(ngModel)]="draftEmail" />
+    </div>
+  </div>
+
+  <button class="es-save" [class.pending]="savePending" (click)="saveEdit()">
+    @if (savePending) {
+      <span class="es-spinner"></span>
+      Saving…
+    } @else {
+      <ion-icon name="checkmark-outline"></ion-icon>
+      Save Changes
+    }
+  </button>
+</div>
+
+<!-- PHOTO PICKER ACTION SHEET -->
+<div class="picker-backdrop" [class.visible]="showPickerOptions" (click)="closePickerOptions()"></div>
+<div class="picker-sheet" [class.open]="showPickerOptions">
+  <div class="ps-handle"></div>
+  <p class="ps-title">Change Profile Photo</p>
+  <button class="ps-item" (click)="takePhoto()">
+    <div class="ps-icon-wrap cam-color"><ion-icon name="camera-outline"></ion-icon></div>
+    <span>Take Photo</span>
+    <ion-icon name="chevron-forward-outline" class="ps-arrow"></ion-icon>
+  </button>
+  <button class="ps-item" (click)="chooseFromGallery()">
+    <div class="ps-icon-wrap gal-color"><ion-icon name="images-outline"></ion-icon></div>
+    <span>Choose from Gallery</span>
+    <ion-icon name="chevron-forward-outline" class="ps-arrow"></ion-icon>
+  </button>
+  <button class="ps-cancel" (click)="closePickerOptions()">Cancel</button>
+</div>
+
+<!-- WEBCAM OVERLAY (desktop web) -->
+@if (showCameraPreview) {
+<div class="cam-overlay" (click)="stopWebcam()">
+  <div class="cam-container" (click)="$event.stopPropagation()">
+    <video #videoPrEl autoplay playsinline class="cam-video"></video>
+    <div class="cam-controls">
+      <button class="cam-cancel" (click)="stopWebcam()">Cancel</button>
+      <button class="cam-capture" (click)="captureFrame()">
+        <ion-icon name="camera-outline"></ion-icon>
+      </button>
+      <div style="width:72px"></div>
+    </div>
+  </div>
+</div>
+}
+
+<!-- DEVICE INFO BACKDROP -->
+<div class="device-backdrop" [class.visible]="showDeviceSheet" (click)="closeDeviceSheet()"></div>
+
+<!-- DEVICE INFO SHEET -->
+<div class="device-sheet" [class.open]="showDeviceSheet">
+  <div class="ds-handle"></div>
+
+  <!-- HEADER -->
+  <div class="ds-header">
+    <h3 class="ds-title">Device Info</h3>
+    <div class="ds-header-actions">
+      @if (deviceInfo) {
+        <button class="ds-refresh" title="Refresh"
+          [class.spinning]="deviceRefreshing" (click)="refreshDevice()">
+          <ion-icon name="refresh-outline"></ion-icon>
+        </button>
+      }
+      <button class="ds-x" (click)="closeDeviceSheet()">
+        <ion-icon name="close-outline"></ion-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- LOADED STATE -->
+  @if (deviceInfo) {
+
+    <!-- HERO BANNER -->
+    <div class="ds-hero" [style.background]="platformGradient">
+      <div class="ds-orb ds-orb1"></div>
+      <div class="ds-orb ds-orb2"></div>
+      <div class="ds-orb ds-orb3"></div>
+      <div class="ds-hero-device">
+        <ion-icon [name]="platformIcon" class="ds-hero-icon"></ion-icon>
+        <div class="ds-hero-glow"></div>
+        <div class="ds-hero-ring"></div>
+      </div>
+      <div class="ds-hero-text">
+        <p class="ds-hero-type">{{ deviceTypeLabel }}</p>
+        <p class="ds-hero-sub">{{ deviceSubLabel }}</p>
+      </div>
+    </div>
+
+    <!-- 2×2 INFO CARDS GRID -->
+    <div class="ds-grid">
+
+      <div class="ds-card ds-c1" [class.ds-copied]="copiedCard === 'model'" (click)="copyValue('model', displayModel)">
+        <div class="ds-card-top">
+          <div class="ds-ci" style="background:rgba(99,102,241,.11)">
+            <ion-icon name="hardware-chip-outline" style="color:#6366f1"></ion-icon>
+          </div>
+          <ion-icon
+            [name]="copiedCard === 'model' ? 'checkmark-circle-outline' : 'copy-outline'"
+            class="ds-copy-ic" [class.done]="copiedCard === 'model'"></ion-icon>
+        </div>
+        <span class="ds-cl">Model</span>
+        <span class="ds-cv">{{ displayModel }}</span>
+      </div>
+
+      <div class="ds-card ds-c2" [class.ds-copied]="copiedCard === 'wv'" (click)="copyValue('wv', deviceInfo.webViewVersion)">
+        <div class="ds-card-top">
+          <div class="ds-ci" style="background:rgba(59,130,246,.11)">
+            <ion-icon name="globe-outline" style="color:#3b82f6"></ion-icon>
+          </div>
+          <ion-icon
+            [name]="copiedCard === 'wv' ? 'checkmark-circle-outline' : 'copy-outline'"
+            class="ds-copy-ic" [class.done]="copiedCard === 'wv'"></ion-icon>
+        </div>
+        <span class="ds-cl">WebView</span>
+        <span class="ds-cv">{{ deviceInfo.webViewVersion }}</span>
+      </div>
+
+      <div class="ds-card ds-c3" [class.ds-copied]="copiedCard === 'maker'" (click)="copyValue('maker', displayMaker)">
+        <div class="ds-card-top">
+          <div class="ds-ci" style="background:rgba(20,184,166,.11)">
+            <ion-icon name="business-outline" style="color:#14b8a6"></ion-icon>
+          </div>
+          <ion-icon
+            [name]="copiedCard === 'maker' ? 'checkmark-circle-outline' : 'copy-outline'"
+            class="ds-copy-ic" [class.done]="copiedCard === 'maker'"></ion-icon>
+        </div>
+        <span class="ds-cl">Maker</span>
+        <span class="ds-cv">{{ displayMaker }}</span>
+      </div>
+
+      <div class="ds-card ds-c4">
+        <div class="ds-card-top">
+          <div class="ds-ci"
+            [style.background]="deviceInfo.isVirtual ? 'rgba(245,158,11,.11)' : 'rgba(16,185,129,.11)'">
+            <ion-icon
+              [name]="deviceInfo.isVirtual ? 'cloud-outline' : 'shield-checkmark-outline'"
+              [style.color]="deviceInfo.isVirtual ? '#f59e0b' : '#10b981'"></ion-icon>
+          </div>
+          <div class="ds-status-dot" [class.real]="!deviceInfo.isVirtual"></div>
+        </div>
+        <span class="ds-cl">Device</span>
+        <span class="ds-cv" [style.color]="deviceInfo.isVirtual ? '#f59e0b' : '#10b981'">
+          {{ deviceInfo.isVirtual ? 'Emulator' : 'Real Device' }}
+        </span>
+      </div>
+
+    </div>
+
+    <!-- NETWORK CARD -->
+    <div class="ds-net-card"
+         [class.ds-net-offline]="networkStatus && !networkStatus.connected"
+         (click)="refreshNetwork()">
+      <div class="ds-net-left">
+        <div class="ds-ci"
+          [style.background]="networkStatus?.connected ? 'rgba(16,185,129,.11)' : 'rgba(239,68,68,.11)'">
+          <ion-icon [name]="networkIcon" [style.color]="networkColor"></ion-icon>
+        </div>
+        <div class="ds-net-info">
+          <span class="ds-cl">Network</span>
+          <span class="ds-net-val">{{ networkLabel }}</span>
+          <span class="ds-net-sub">{{ networkSubLabel }}</span>
+          @if (ipAddress) {
+            <span class="ds-net-ip">{{ ipAddress }}</span>
+          } @else if (networkStatus?.connected) {
+            <span class="ds-net-ip ds-net-ip--loading">Detecting IP…</span>
+          }
+        </div>
+      </div>
+      <div class="ds-net-status-wrap">
+        <span class="ds-net-badge" [class.online]="networkStatus?.connected">
+          <span class="ds-net-dot-badge" [class.online]="networkStatus?.connected"></span>
+          {{ networkStatus?.connected ? 'Online' : 'Offline' }}
+        </span>
+        <ion-icon name="refresh-outline" class="ds-net-refresh-ic"
+          [class.spinning]="deviceRefreshing"></ion-icon>
+      </div>
+    </div>
+
+    <!-- BOTTOM ROW: Battery + OS side by side -->
+    <div class="ds-bottom-row">
+
+      <!-- BATTERY CARD -->
+      @if (batteryInfo) {
+        <div class="ds-battery-card" [class.charging]="batteryInfo.isCharging">
+          <div class="ds-bc-header">
+            <span class="ds-cl">Battery</span>
+          </div>
+
+          <div class="ds-bat-bar-wrap">
+            <span class="ds-bat-bar-num">{{ batteryDisplayPct }}<sup>%</sup></span>
+            <div class="ds-bat-bar-bg">
+              <div class="ds-bat-bar-fill"
+                [style.width]="batteryDisplayPct + '%'"
+                [style.background]="batteryStrokeColor">
+                @if (batteryInfo.isCharging) {
+                  <div class="ds-bar-shimmer"></div>
+                }
+              </div>
+            </div>
+            @if (batteryInfo.isCharging) {
+              <ion-icon name="flash-outline" class="ds-bolt-bar"></ion-icon>
+            }
+          </div>
+
+          <div class="ds-bc-footer">
+            <span class="ds-bat-sub" [style.color]="batteryStrokeColor">
+              {{ batteryInfo.isCharging ? 'Charging' : batteryDisplayPct > 20 ? 'Not Charging' : 'Low Battery' }}
+            </span>
+            @if (batteryInfo.isCharging) {
+              <div class="ds-flow">
+                <span></span><span></span><span></span><span></span>
+              </div>
+            }
+          </div>
+        </div>
+      } @else {
+        <div class="ds-battery-card ds-bat-na">
+          <span class="ds-cl">Battery</span>
+          <span class="ds-bat-na-txt">N/A</span>
+        </div>
+      }
+
+      <!-- OS CARD (text wraps, no scroll) -->
+      <div class="ds-os-card" [class.ds-copied]="copiedCard === 'os'" (click)="copyValue('os', displayOS)">
+        <div class="ds-bc-header">
+          <div class="ds-ci sm" style="background:rgba(139,92,246,.11)">
+            <ion-icon name="layers-outline" style="color:#8b5cf6"></ion-icon>
+          </div>
+          <ion-icon
+            [name]="copiedCard === 'os' ? 'checkmark-circle-outline' : 'copy-outline'"
+            class="ds-copy-ic always" [class.done]="copiedCard === 'os'"></ion-icon>
+        </div>
+        <span class="ds-cl">Operating System</span>
+        <span class="ds-os-val">{{ displayOS }}</span>
+      </div>
+
+    </div>
+
+    <div class="ds-action-row">
+      <button class="ds-copy-all-btn" [class.copied]="copiedAll" (click)="copyAll()">
+        <ion-icon [name]="copiedAll ? 'checkmark-circle-outline' : 'copy-outline'"></ion-icon>
+        {{ copiedAll ? 'Copied!' : 'Copy All' }}
+      </button>
+      <button class="ds-done-btn" (click)="closeDeviceSheet()">
+        <ion-icon name="checkmark-outline"></ion-icon>
+        Done
+      </button>
+    </div>
+
+  } @else if (deviceLoading) {
+
+    <!-- LOADING STATE -->
+    <div class="ds-loading">
+      <div class="ds-pulse"></div>
+      <div class="ds-dots">
+        <span></span><span></span><span></span>
+      </div>
+      <p class="ds-load-txt">Reading device…</p>
+    </div>
+
+  }
+</div>
+
+<!-- NOTIFICATION SHEET BACKDROP -->
+<div class="notif-backdrop" [class.visible]="notifSheetOpen" (click)="closeNotifSheet()"></div>
+
+<!-- NOTIFICATION SHEET -->
+<div class="notif-sheet" [class.open]="notifSheetOpen">
+  <div class="ns-handle"></div>
+
+  <!-- HEADER -->
+  <div class="ns-header">
+    <div class="ns-header-left">
+      <div class="ns-icon-bg">
+        <ion-icon name="notifications-outline"></ion-icon>
+      </div>
+      <div>
+        <h3 class="ns-title">Push Notifications</h3>
+        <p class="ns-subtitle">Order updates & offers</p>
+      </div>
+    </div>
+    <div class="ns-toggle" [class.on]="notifPush" [class.loading]="notifPushLoading" (click)="togglePush($event)">
+      <div class="ns-toggle-thumb"></div>
+    </div>
+  </div>
+
+  @if (notifError) {
+    <div class="ns-error-msg">
+      <ion-icon name="alert-circle-outline"></ion-icon>
+      <span>{{ notifError }}</span>
+    </div>
+  }
+
+  @if (callPermissionNeeded) {
+    <div class="ns-call-permission-banner">
+      <ion-icon name="alert-circle-outline"></ion-icon>
+      <span>Allow full-screen alerts so incoming calls pop up even when the app is closed.</span>
+      <button (click)="openCallPermissionSettings()">Allow</button>
+    </div>
+  }
+
+  @if (overlayPermissionNeeded) {
+    <div class="ns-call-permission-banner">
+      <ion-icon name="alert-circle-outline"></ion-icon>
+      <span>Allow "Display over other apps" so calls appear on screen like WhatsApp.</span>
+      <button (click)="openOverlaySettings()">Allow</button>
+    </div>
+  }
+
+  <!-- ACTION BUTTONS (default view) -->
+  @if (!composeMode) {
+    <div class="ns-actions">
+      <button class="ns-action-btn" (click)="openCompose('device')">
+        <div class="ns-action-icon device">
+          <ion-icon name="phone-portrait-outline"></ion-icon>
+        </div>
+        <div class="ns-action-text">
+          <span class="ns-action-label">Send to this device</span>
+          <span class="ns-action-desc">Test notification on your device</span>
+        </div>
+        <ion-icon name="chevron-forward-outline" class="ns-action-arrow"></ion-icon>
+      </button>
+
+      <div class="ns-action-divider"></div>
+
+      <button class="ns-action-btn" (click)="openCompose('all')">
+        <div class="ns-action-icon all">
+          <ion-icon name="megaphone-outline"></ion-icon>
+        </div>
+        <div class="ns-action-text">
+          <span class="ns-action-label">Send to all devices</span>
+          <span class="ns-action-desc">Broadcast to all subscribers</span>
+        </div>
+        <ion-icon name="chevron-forward-outline" class="ns-action-arrow"></ion-icon>
+      </button>
+
+      <div class="ns-action-divider"></div>
+
+      <button class="ns-action-btn" (click)="openCompose('specific')">
+        <div class="ns-action-icon specific">
+          <ion-icon name="key-outline"></ion-icon>
+        </div>
+        <div class="ns-action-text">
+          <span class="ns-action-label">Send to specific device</span>
+          <span class="ns-action-desc">Pick a logged-in account</span>
+        </div>
+        <ion-icon name="chevron-forward-outline" class="ns-action-arrow"></ion-icon>
+      </button>
+    </div>
+  }
+
+  <!-- COMPOSE FORM -->
+  @if (composeMode) {
+    <div class="ns-compose">
+      <div class="ns-compose-header">
+        <button class="ns-back-btn" (click)="composeMode = null">
+          <ion-icon name="arrow-back-outline"></ion-icon>
+        </button>
+        <span class="ns-compose-title">
+          {{ composeMode === 'device' ? 'Send to This Device' : composeMode === 'all' ? 'Broadcast to All' : 'Send to an Account' }}
+        </span>
+        <div class="ns-compose-badge" [class.all]="composeMode === 'all'" [class.specific]="composeMode === 'specific'">
+          <ion-icon [name]="composeMode === 'device' ? 'phone-portrait-outline' : composeMode === 'all' ? 'megaphone-outline' : 'key-outline'"></ion-icon>
+        </div>
+      </div>
+
+      @if (composeMode === 'specific' && !accountsConfirmed) {
+        <div class="ns-field">
+          <div class="ns-field-label-row">
+            <label class="ns-field-label">Choose Account(s)</label>
+            <button class="ns-refresh-btn" [class.spinning]="accountsRefreshing" (click)="refreshAccountsList()" title="Refresh accounts list">
+              <ion-icon name="refresh-outline"></ion-icon>
+            </button>
+          </div>
+
+          @if (accounts.length === 0) {
+            <div class="ns-device-empty">
+              <ion-icon name="person-circle-outline"></ion-icon>
+              <span>No logged-in accounts yet. Accounts appear here once someone signs in and enables push notifications.</span>
+            </div>
+          } @else {
+            <div class="ns-device-list">
+              @for (a of accounts; track a.uid; let i = $index) {
+                <button class="ns-device-item" [class.offline]="a.deviceCount === 0"
+                  [class.selected]="isAccountSelected(a)"
+                  [style.animation-delay.ms]="i * 45" (click)="toggleAccount(a)">
+                  <div class="ns-avatar" [ngStyle]="accountAvatarStyle(a)">
+                    <span class="ns-avatar-initials">{{ accountInitials(a) }}</span>
+                    <span class="ns-status-dot" [class.online]="a.deviceCount > 0"></span>
+                  </div>
+                  <div class="ns-device-info">
+                    <span class="ns-device-name">{{ accountLabelFor(a) }}</span>
+                    <span class="ns-device-meta">{{ accountSubLabelFor(a) }}</span>
+                  </div>
+                  <span class="ns-device-seen">{{ lastSeenLabel(a) }}</span>
+                  <button class="ns-device-remove" (click)="removeAccountFromList(a, $event)" title="Remove this account from the list">
+                    <ion-icon name="trash-outline"></ion-icon>
+                  </button>
+                  <div class="ns-device-check">
+                    <ion-icon name="checkmark-outline"></ion-icon>
+                  </div>
+                </button>
+              }
+            </div>
+
+            <button class="ns-send-btn ns-continue-btn" [disabled]="!selectedAccounts.length" (click)="confirmAccounts()">
+              Continue
+              @if (selectedAccounts.length) {
+                <span class="ns-continue-count">({{ selectedAccounts.length }})</span>
+              }
+            </button>
+          }
+        </div>
+      }
+
+      @if (composeMode !== 'specific' || accountsConfirmed) {
+        @if (composeMode === 'specific' && accountsConfirmed) {
+          <div class="ns-field">
+            <label class="ns-field-label">Sending To ({{ selectedAccounts.length }})</label>
+            <div class="ns-selected-chips">
+              @for (a of selectedAccounts; track a.uid) {
+                <div class="ns-chip">
+                  <div class="ns-avatar ns-avatar-sm" [ngStyle]="accountAvatarStyle(a)">
+                    <span class="ns-avatar-initials">{{ accountInitials(a) }}</span>
+                  </div>
+                  <span class="ns-chip-name">{{ accountLabelFor(a) }}</span>
+                  <button class="ns-chip-remove" (click)="removeAccount(a)">
+                    <ion-icon name="close-outline"></ion-icon>
+                  </button>
+                </div>
+              }
+              <button class="ns-chip ns-chip-add" (click)="changeAccounts()">
+                <ion-icon name="add-outline"></ion-icon>
+                <span>Add more</span>
+              </button>
+            </div>
+          </div>
+        }
+
+        <div class="ns-field">
+          <label class="ns-field-label">Title</label>
+          <div class="ns-input-wrap" [class.focused]="titleFocused">
+            <ion-icon name="text-outline" class="ns-field-icon"></ion-icon>
+            <input class="ns-input" type="text" placeholder="Notification title"
+              [(ngModel)]="composeTitle"
+              (focus)="titleFocused = true" (blur)="titleFocused = false" />
+          </div>
+        </div>
+
+        <div class="ns-field">
+          <label class="ns-field-label">Message</label>
+          <div class="ns-input-wrap" [class.focused]="bodyFocused">
+            <ion-icon name="chatbubble-outline" class="ns-field-icon"></ion-icon>
+            <input class="ns-input" type="text" placeholder="Your message here…"
+              [(ngModel)]="composeBody"
+              (focus)="bodyFocused = true" (blur)="bodyFocused = false" />
+          </div>
+        </div>
+
+        @if (composeError) {
+          <div class="ns-error-msg">
+            <ion-icon name="alert-circle-outline"></ion-icon>
+            <span>{{ composeError }}</span>
+          </div>
+        }
+
+        @if (composeSent) {
+          <div class="ns-success-msg">
+            <ion-icon name="checkmark-circle-outline"></ion-icon>
+            <span>Notification sent!</span>
+          </div>
+        }
+
+        <button class="ns-send-btn"
+          [class.pending]="composeSending"
+          [class.sent]="composeSent"
+          [disabled]="!composeTitle.trim() || !composeBody.trim() || (composeMode === 'specific' && !selectedAccounts.length)"
+          (click)="sendNotification()">
+          @if (composeSending) {
+            <span class="ns-spinner"></span>Sending…
+          } @else if (composeSent) {
+            <ion-icon name="checkmark-circle-outline"></ion-icon>Sent!
+          } @else {
+            <ion-icon name="send-outline"></ion-icon>Send Notification
+          }
+        </button>
+      }
+    </div>
+  }
+</div>
+
+<!-- CHAT SUPPORT PANEL (admin only) - WhatsApp-Web style split view: a
+     conversation list pane + an active-conversation pane that sit side by
+     side on desktop, and slide over each other on mobile. -->
+<div class="cs-panel" [class.open]="chatSupportSheetOpen">
+  <div class="cs-panel-shell" [class.chat-active]="!!selectedChat">
+
+    <div class="cs-list-pane">
+      <div class="cs-panel-header">
+        <button class="ns-back-btn" (click)="closeChatSupportSheet()">
+          <ion-icon name="arrow-back-outline"></ion-icon>
+        </button>
+        <div class="cs-panel-title">
+          <h3>Chat Support</h3>
+          <p>Everyone who has messaged the store</p>
+        </div>
+        @if (totalUnread > 0) {
+          <span class="cs-panel-total-badge">{{ totalUnread > 99 ? '99+' : totalUnread }}</span>
+        }
+      </div>
+
+      <div class="cs-search-wrap">
+        <ion-icon name="search-outline" class="cs-search-icon"></ion-icon>
+        <input class="cs-search-input" type="text" placeholder="Search conversations"
+          [(ngModel)]="chatSearchQuery" />
+        @if (chatSearchQuery) {
+          <ion-icon name="close-circle-outline" class="cs-search-clear" (click)="chatSearchQuery = ''"></ion-icon>
+        }
+      </div>
+
+      <div class="cs-tabs">
+        <button class="cs-tab" [class.active]="chatFilter === 'all'" (click)="chatFilter = 'all'">All</button>
+        <button class="cs-tab" [class.active]="chatFilter === 'unread'" (click)="chatFilter = 'unread'">
+          Unread
+          @if (totalUnread > 0) {
+            <span class="cs-tab-badge">{{ totalUnread > 9 ? '9+' : totalUnread }}</span>
+          }
+        </button>
+      </div>
+
+      @if (chatListError) {
+        <div class="ns-error-msg">
+          <ion-icon name="alert-circle-outline"></ion-icon>
+          <span>{{ chatListError }}</span>
+        </div>
+      }
+
+      @if (filteredChatList.length === 0) {
+        <div class="ns-device-empty">
+          <ion-icon name="chatbubbles-outline"></ion-icon>
+          @if (chatList.length === 0) {
+            <span>No customer queries yet. Conversations appear here once someone messages Live Chat Support.</span>
+          } @else if (chatFilter === 'unread') {
+            <span>No unread conversations.</span>
+          } @else {
+            <span>No conversations match "{{ chatSearchQuery }}".</span>
+          }
+        </div>
+      } @else {
+        <div class="cs-list">
+          @for (c of filteredChatList; track c.uid; let i = $index) {
+            <button class="cs-item" [class.offline]="!chatSupportOnline(c)" [class.active]="isChatSelected(c)"
+              [style.animation-delay.ms]="i * 35" (click)="openChatFromSummary(c)">
+              <div class="ns-avatar" [ngStyle]="chatSupportAvatarStyle(c)">
+                <span class="ns-avatar-initials">{{ chatSupportInitials(c) }}</span>
+                <span class="ns-status-dot" [class.online]="chatSupportOnline(c)"></span>
+              </div>
+              <div class="cs-item-info">
+                <span class="cs-item-name">{{ chatSupportName(c) }}</span>
+                <span class="cs-item-msg" [class.unread]="c.unread > 0">{{ c.lastMessage || 'No messages yet' }}</span>
+              </div>
+              <div class="cs-item-right">
+                <span class="cs-item-time">{{ chatSupportTimeLabel(c) }}</span>
+                @if (c.unread > 0) {
+                  <span class="cs-badge">{{ c.unread > 9 ? '9+' : c.unread }}</span>
+                }
+              </div>
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="cs-chat-pane">
+      @if (selectedChat) {
+        <app-chat-thread
+          [otherUid]="selectedChat.uid"
+          [otherName]="chatSupportName(selectedChat)"
+          [otherEmail]="chatSupportEmail(selectedChat)"
+          [embedded]="true"
+          (back)="closeChatThread()">
+        </app-chat-thread>
+      } @else {
+        <div class="cs-chat-empty">
+          <ion-icon name="chatbubbles-outline"></ion-icon>
+          <h3>Select a conversation</h3>
+          <p>Choose a customer from the list to view and reply to their messages.</p>
+        </div>
+      }
+    </div>
+
+  </div>
+</div>
+
+<!-- FOOTER NAV -->
+<app-navbar></app-navbar>

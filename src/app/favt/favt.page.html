@@ -1,0 +1,167 @@
+<ion-content [fullscreen]="true" (ionScroll)="onScroll($event)" [scrollEvents]="true">
+
+
+  <!-- MAIN CONTENT -->
+  <div class="main">
+
+    <!-- NAVBAR -->
+    <div class="navbar" [class.scrolled]="isScrolled">
+      <div class="nav-top">
+        <button class="menu-burger" [class.open]="menuOpen" (click)="menuOpen ? closeMenu() : openMenu()" aria-label="Menu">
+          <span class="bb top"></span>
+          <span class="bb mid"></span>
+          <span class="bb bot"></span>
+          <span class="burger-ripple"></span>
+        </button>
+        <div class="nav-center">
+          <ion-icon name="bag-handle" class="bag-icon"></ion-icon>
+          <span class="logo">LUXE</span>
+        </div>
+        <button class="nav-heart-btn" aria-label="Favourites">
+          <ion-icon name="heart"></ion-icon>
+          @if (products.length > 0) {
+            <span class="heart-badge">{{ products.length > 99 ? '99+' : products.length }}</span>
+          }
+        </button>
+      </div>
+      <div class="nav-search">
+        <ion-icon name="search-outline"></ion-icon>
+        <input type="text" placeholder="Search favourites…" [(ngModel)]="searchQuery" />
+        <ion-icon name="mic-outline" class="mic"></ion-icon>
+      </div>
+    </div>
+
+    <div class="content-body">
+      @let displayed = products | search : searchQuery;
+
+      <!-- SECTION HEADER -->
+    <div class="section-header">
+      <span class="section-title">Favourites</span>
+      <span class="item-count">{{ displayed.length }} saved</span>
+    </div>
+
+    <!-- EMPTY STATE -->
+    @if (products.length === 0) {
+    <div class="empty-state">
+      <div class="es-illustration">
+        <div class="es-ring r1"></div>
+        <div class="es-ring r2"></div>
+        <div class="es-ring r3"></div>
+        <div class="es-icon-wrap">
+          <ion-icon name="heart" class="es-main-icon"></ion-icon>
+        </div>
+        <div class="es-float f1"><ion-icon name="heart"></ion-icon></div>
+        <div class="es-float f2"><ion-icon name="star"></ion-icon></div>
+        <div class="es-float f3"><ion-icon name="bag-handle"></ion-icon></div>
+        <div class="es-float f4"><ion-icon name="heart"></ion-icon></div>
+      </div>
+      <h2 class="es-title">Nothing saved yet</h2>
+      <p class="es-sub">Tap the ♥ on any product<br>to save it here</p>
+      <button class="es-cta" (click)="navigate('/explore1')">
+        <ion-icon name="compass"></ion-icon>
+        Start Exploring
+      </button>
+    </div>
+    }
+
+    <!-- NO SEARCH RESULTS -->
+    @if (products.length > 0 && displayed.length === 0) {
+    <div class="empty-state">
+      <div class="es-illustration">
+        <div class="es-icon-wrap">
+          <ion-icon name="search-outline" class="es-main-icon"></ion-icon>
+        </div>
+      </div>
+      <h2 class="es-title">No results found</h2>
+      <p class="es-sub">No favourites match "{{ searchQuery }}"</p>
+      <button class="es-cta" (click)="searchQuery = ''">Clear Search</button>
+    </div>
+    }
+
+    <!-- PRODUCT GRID -->
+    @if (displayed.length > 0) {
+    <div class="products-grid">
+      @for(p of displayed; track p){
+      <div class="product-card" (click)="goToProduct(p)">
+        <div class="card-img-wrap">
+          <img [src]="p.image" [alt]="p.name" loading="lazy" />
+          @if (p.badge) {
+          <div class="card-badge"
+            [class.badge-new]="p.badge === 'NEW'"
+            [class.badge-sale]="p.badge === 'SALE'"
+            [class.badge-hot]="p.badge === 'HOT'"
+          >{{ p.badge }}</div>
+          }
+          <button class="fav-btn faved" (click)="removeFav(p); $event.stopPropagation()">
+            <ion-icon name="heart"></ion-icon>
+          </button>
+        </div>
+        <div class="card-info">
+          <div class="card-top-row">
+            <span class="brand-label">{{ p.brand }}</span>
+            <div class="rating-badge">
+              <ion-icon name="star" class="star-icon"></ion-icon>
+              <span>{{ p.rating }}</span>
+            </div>
+          </div>
+          <div class="card-name-price">
+            <h3 class="product-name">{{ p.name }}</h3>
+            <div class="price-col">
+              <span class="price-now">${{ p.price.toFixed(2) }}</span>
+              @if (p.oldPrice) {
+                <span class="price-old">${{ p.oldPrice.toFixed(2) }}</span>
+              }
+            </div>
+          </div>
+          <div class="card-action-row">
+            <button class="card-cart-btn" [class.in-cart]="isInCart(p)"
+              (click)="toggleCart(p, $event); $event.stopPropagation()">
+              <ion-icon [name]="isInCart(p) ? 'cart' : 'cart-outline'"></ion-icon>
+              <span class="btn-label">{{ isInCart(p) ? 'Added' : 'Add to Cart' }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      }
+    </div>
+    }
+
+    </div><!-- /content-body -->
+
+  </div><!-- /main -->
+
+</ion-content>
+
+<!-- SIDE MENU BACKDROP -->
+<div class="side-backdrop" [class.visible]="menuOpen" (click)="closeMenu()"></div>
+<!-- SIDE DRAWER -->
+<div class="side-drawer" [class.open]="menuOpen">
+  <div class="sd-head">
+    <img class="sd-avatar" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&h=80&fit=crop&auto=format" alt="User" />
+    <div class="sd-user">
+      <p class="sd-name">Sarah Jenkins</p>
+      <span class="sd-tier"><ion-icon name="diamond-outline"></ion-icon> Gold Member</span>
+    </div>
+    <button class="sd-close" (click)="closeMenu()"><ion-icon name="close-outline"></ion-icon></button>
+  </div>
+  <div class="sd-nav">
+    <div class="sd-item" (click)="closeMenu(); navigate('/home1')"><ion-icon name="home"></ion-icon><span>Home</span></div>
+    <div class="sd-item" (click)="closeMenu(); navigate('/explore1')"><ion-icon name="compass"></ion-icon><span>Explore</span></div>
+    <div class="sd-item active" (click)="closeMenu()"><ion-icon name="heart"></ion-icon><span>Favourites</span></div>
+    <div class="sd-item" (click)="closeMenu(); navigate('/cart')"><ion-icon name="cart"></ion-icon><span>My Cart</span></div>
+    <div class="sd-item" (click)="closeMenu(); navigate('/profile')"><ion-icon name="person"></ion-icon><span>Profile</span></div>
+  </div>
+  <div class="sd-divider"></div>
+  <div class="sd-nav">
+    <div class="sd-item" (click)="closeMenu(); navigate('/order-status')"><ion-icon name="bag-handle"></ion-icon><span>My Orders</span></div>
+    <div class="sd-item" (click)="closeMenu(); navigate(null)"><ion-icon name="help-circle-outline"></ion-icon><span>Help & Support</span></div>
+  </div>
+  <div class="sd-divider"></div>
+  <div class="sd-nav">
+    <div class="sd-item danger" (click)="closeMenu(); navigate('/sign-in')"><ion-icon name="log-out-outline"></ion-icon><span>Sign Out</span></div>
+  </div>
+  <div class="sd-footer"><p class="sd-version">LUXE v2.0 · Premium Fashion</p></div>
+</div>
+
+<!-- FOOTER NAV -->
+<app-navbar></app-navbar>

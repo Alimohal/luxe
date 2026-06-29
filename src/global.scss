@@ -1,0 +1,292 @@
+/*
+ * App Global CSS
+ * ----------------------------------------------------------------------------
+ * Put style rules here that you want to apply globally. These styles are for
+ * the entire app and not just one component. Additionally, this file can be
+ * used as an entry point to import other CSS/Sass files to be included in the
+ * output CSS.
+ * For more information on global stylesheets, visit the documentation:
+ * https://ionicframework.com/docs/layout/global-stylesheets
+ */
+
+/* Core CSS required for Ionic components to work properly */
+@import "@ionic/angular/css/core.css";
+
+/* Basic CSS for apps built with Ionic */
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+
+/* Optional CSS utils that can be commented out */
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/text-transformation.css";
+@import "@ionic/angular/css/flex-utils.css";
+
+/**
+ * Ionic Dark Mode
+ * -----------------------------------------------------
+ * For more info, please see:
+ * https://ionicframework.com/docs/theming/dark-mode
+ */
+
+/* @import "@ionic/angular/css/palettes/dark.always.css"; */
+@import "@ionic/angular/css/palettes/dark.class.css";
+/* @import '@ionic/angular/css/palettes/dark.system.css'; */
+
+// ═══════════════════════════════════════════════════════════════════
+// LUXE DARK MODE
+// Activated when body.ion-palette-dark is set by the toggle
+// Lives in global.scss to bypass Angular component encapsulation
+// ═══════════════════════════════════════════════════════════════════
+body.ion-palette-dark {
+
+  // Base
+  background-color: #121212 !important;
+  ion-content { --background: #121212; }
+
+  // ── Navbar ──────────────────────────────────────────────────────
+  .navbar {
+    background: rgba(22,22,22,0.92) !important;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.35) !important;
+    &.scrolled { background: rgba(18,18,18,0.75) !important; }
+  }
+  .nav-icon { color: #e0e0e0 !important; }
+
+  // ── Hero card ───────────────────────────────────────────────────
+  .hero-card {
+    background: #1e1e1e !important;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.3) !important;
+  }
+  .user-name       { color: #f0f0f0 !important; }
+  .user-email      { color: #999 !important; }
+  .avatar-img      { border-color: #333 !important; }
+  .avatar-verified { border-color: #1e1e1e !important; }
+
+  .stats-row    { border-top-color: rgba(255,255,255,0.08) !important; }
+  .stat-divider { background: rgba(255,255,255,0.08) !important; }
+  .stat-value {
+    background: linear-gradient(135deg, #e8e8e8, #03363D) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    background-clip: text !important;
+  }
+  .stat-label { color: #888 !important; }
+
+  // Inline edit
+  .info-input {
+    background: rgba(3,54,61,0.1) !important;
+    color: #f0f0f0 !important;
+    &.email-input { color: #bbb !important; }
+  }
+  .info-edit-icon { background: rgba(3,54,61,0.15) !important; }
+
+  // Tier tooltip
+  .tier-tip {
+    background: #252525 !important;
+    border-color: rgba(255,255,255,0.08) !important;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.55) !important;
+  }
+  .tt-row { border-bottom-color: rgba(255,255,255,0.08) !important; }
+  .tt-k   { color: #888 !important; }
+  .tt-v   { color: #e8e8e8 !important;
+            &.gold { color: #f7b733 !important; }
+            &.plat { color: #9ca3af !important; } }
+
+  // ── Loyalty card ────────────────────────────────────────────────
+  .loyalty-card {
+    background: #1e1e1e !important;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.35) !important;
+  }
+  .loyalty-title { color: #f0f0f0 !important; }
+  .loyalty-sub   { color: #999 !important; }
+  .loyalty-bar-bg { background: #2e2e2e !important; }
+  .loyalty-hint  { color: #03363D !important; background: rgba(3,54,61,0.1) !important; }
+
+  // ── Section labels ───────────────────────────────────────────────
+  .section-label { color: #888 !important; }
+
+  // ── Achievements ────────────────────────────────────────────────
+  .achievement-chip {
+    background: #1e1e1e !important;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.35) !important;
+  }
+  .ach-label { color: #aaa !important; }
+
+  // ── Promo card ───────────────────────────────────────────────────
+  .promo-card {
+    background: linear-gradient(135deg, #1e1e1e 0%, rgba(16,185,129,0.07) 100%) !important;
+    border-color: rgba(16,185,129,0.3) !important;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.3) !important;
+    &.copied { background: linear-gradient(135deg, #1e1e1e 0%, rgba(16,185,129,0.13) 100%) !important; }
+  }
+  .promo-title { color: #f0f0f0 !important; }
+
+  // ── Notifications standalone card ────────────────────────────────
+  .notif-card {
+    background: #1e1e1e !important;
+    box-shadow: 0 2px 14px rgba(0,0,0,0.3) !important;
+    &:active { background: #252525 !important; }
+  }
+  .notif-card-label { color: #f0f0f0 !important; }
+  .notif-card-desc  { color: #999 !important; }
+  .notif-card-chev  { color: #555 !important; }
+
+  // ── Toggles card ─────────────────────────────────────────────────
+  .toggles-card {
+    background: #1e1e1e !important;
+    box-shadow: 0 2px 14px rgba(0,0,0,0.3) !important;
+  }
+  .toggle-divider { background: rgba(255,255,255,0.07) !important; }
+  .toggle-label   { color: #f0f0f0 !important; }
+  .toggle-desc    { color: #999 !important; }
+  .toggle-switch  {
+    background: #3a3a3a !important;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.5) !important;
+  }
+
+  // ── Menu section ─────────────────────────────────────────────────
+  .menu-section {
+    background: #1e1e1e !important;
+    box-shadow: 0 2px 14px rgba(0,0,0,0.3) !important;
+  }
+  .menu-item {
+    border-bottom-color: rgba(255,255,255,0.06) !important;
+    &:active     { background: #252525 !important; }
+    &.signout:active { background: rgba(231,76,60,0.08) !important; }
+  }
+  .menu-label { color: #f0f0f0 !important; }
+  .menu-desc  { color: #999 !important; }
+  .menu-arrow { color: #555 !important; }
+
+  // ── Footer nav ───────────────────────────────────────────────────
+  .footer {
+    --nav-bg: rgba(22,22,22,0.97);
+    border-color: rgba(3,54,61,0.1) !important;
+    box-shadow: 0 18px 36px rgba(0,0,0,0.5), 0 4px 12px rgba(0,0,0,0.3) !important;
+  }
+  .indicator-circle { border-color: #1a1a1a !important; }
+  .footer-item ion-icon { color: #666 !important; }
+  .tab-label { color: #666 !important; }
+  .footer-item.active .tab-label { color: #03363D !important; }
+
+  // ── Side drawer ──────────────────────────────────────────────────
+  .side-drawer {
+    background: #1a1a1a !important;
+    box-shadow: 6px 0 30px rgba(0,0,0,0.55) !important;
+  }
+  .sd-item {
+    ion-icon { color: #777 !important; }
+    span     { color: #ccc !important; }
+    &:active { background: #252525 !important; }
+    &.active {
+      background: rgba(3,54,61,0.1) !important;
+      ion-icon { color: #03363D !important; }
+      span     { color: #03363D !important; }
+    }
+    &.danger { ion-icon { color: #e74c3c !important; } span { color: #e74c3c !important; } }
+  }
+  .sd-divider { background: rgba(255,255,255,0.08) !important; }
+  .sd-version { color: #555 !important; }
+
+  // ── Edit sheet ───────────────────────────────────────────────────
+  .edit-sheet {
+    background: #1e1e1e !important;
+    box-shadow: 0 -12px 50px rgba(0,0,0,0.55) !important;
+  }
+  .es-handle      { background: #3a3a3a !important; }
+  .es-title       { color: #f0f0f0 !important; }
+  .es-close       { background: #2a2a2a !important; ion-icon { color: #bbb !important; } &:active { background: #333 !important; } }
+  .es-avatar      { border-color: #333 !important; }
+  .es-avatar-hint { color: #777 !important; }
+  .es-field-label { color: #888 !important; }
+  .es-input-wrap  {
+    background: #252525 !important;
+    &:focus-within { background: #2e2e2e !important; border-color: rgba(3,54,61,0.45) !important; }
+  }
+  .es-input-icon { color: #666 !important; }
+  .es-input      { color: #f0f0f0 !important; &::placeholder { color: #555 !important; } }
+
+  // ── Photo picker sheet ───────────────────────────────────────────
+  .picker-sheet {
+    background: #1e1e1e !important;
+    box-shadow: 0 -10px 40px rgba(0,0,0,0.5) !important;
+  }
+  .ps-handle { background: #3a3a3a !important; }
+  .ps-title  { color: #888 !important; }
+  .ps-item   {
+    color: #f0f0f0 !important;
+    border-bottom-color: rgba(255,255,255,0.07) !important;
+    &:active { background: #252525 !important; }
+  }
+  .ps-arrow  { color: #555 !important; }
+  .ps-cancel { background: #2a2a2a !important; color: #bbb !important; &:active { background: #333 !important; } }
+
+  // ── Device info sheet ────────────────────────────────────────────
+  .device-sheet {
+    background: #121212 !important;
+    box-shadow: 0 -14px 54px rgba(0,0,0,0.6) !important;
+  }
+  .ds-handle { background: #3a3a3a !important; }
+  .ds-title  { color: #f0f0f0 !important; }
+  .ds-refresh { background: rgba(255,255,255,0.08) !important; ion-icon { color: #bbb !important; } &:active { background: rgba(255,255,255,0.14) !important; } }
+  .ds-x       { background: rgba(255,255,255,0.08) !important; ion-icon { color: #bbb !important; } &:active { background: rgba(255,255,255,0.14) !important; } }
+  .ds-card {
+    background: #1e1e1e !important;
+    box-shadow: 0 2px 14px rgba(0,0,0,0.4) !important;
+    &.ds-c1 { background: linear-gradient(145deg,#1e1e1e 55%,rgba(99,102,241,0.09)) !important; }
+    &.ds-c2 { background: linear-gradient(145deg,#1e1e1e 55%,rgba(59,130,246,0.09)) !important; }
+    &.ds-c3 { background: linear-gradient(145deg,#1e1e1e 55%,rgba(20,184,166,0.09)) !important; }
+  }
+  .ds-cv       { color: #f0f0f0 !important; }
+  .ds-cl       { color: #888 !important; }
+  .ds-copy-ic  { color: #555 !important; &.done { color: #10b981 !important; } }
+  .ds-load-txt { color: #888 !important; }
+  .ds-bat-bar-num { color: #f0f0f0 !important; sup { color: #777 !important; } }
+  .ds-bat-bar-bg  { background: #2e2e2e !important; }
+  .ds-bat-na-txt  { color: #555 !important; }
+  .ds-net-card {
+    background: #1e1e1e !important;
+    box-shadow: 0 2px 14px rgba(0,0,0,0.4) !important;
+    &.ds-net-offline { background: linear-gradient(145deg,#1e1e1e 60%,rgba(239,68,68,0.07)) !important; }
+  }
+  .ds-net-val        { color: #f0f0f0 !important; }
+  .ds-net-sub        { color: #999 !important; }
+  .ds-net-refresh-ic { color: #555 !important; }
+  .ds-battery-card, .ds-os-card {
+    background: #1e1e1e !important;
+    box-shadow: 0 2px 14px rgba(0,0,0,0.4) !important;
+  }
+  .ds-os-val { color: #f0f0f0 !important; }
+  .ds-copy-all-btn {
+    background: #1e1e1e !important;
+    border-color: rgba(99,102,241,0.28) !important;
+    color: #818cf8 !important;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.3) !important;
+  }
+
+  // ── Notification sheet ───────────────────────────────────────────
+  .notif-sheet {
+    background: #1e1e1e !important;
+    box-shadow: 0 -14px 54px rgba(0,0,0,0.55) !important;
+  }
+  .ns-handle        { background: #3a3a3a !important; }
+  .ns-title         { color: #f0f0f0 !important; }
+  .ns-subtitle      { color: #999 !important; }
+  .ns-toggle        { background: #3a3a3a !important; }
+  .ns-actions       { background: #252525 !important; border-color: rgba(255,255,255,0.08) !important; }
+  .ns-action-divider { background: rgba(255,255,255,0.08) !important; }
+  .ns-action-label  { color: #f0f0f0 !important; }
+  .ns-action-desc   { color: #999 !important; }
+  .ns-action-arrow  { color: #555 !important; }
+  .ns-action-btn:active { background: rgba(3,54,61,0.08) !important; }
+  .ns-back-btn      { background: #2a2a2a !important; ion-icon { color: #bbb !important; } &:active { background: #333 !important; } }
+  .ns-compose-title { color: #f0f0f0 !important; }
+  .ns-field-label   { color: #888 !important; }
+  .ns-input-wrap    { background: #252525 !important; &.focused { background: #2e2e2e !important; border-color: rgba(3,54,61,0.45) !important; } }
+  .ns-field-icon    { color: #666 !important; }
+  .ns-input         { color: #f0f0f0 !important; &::placeholder { color: #555 !important; } }
+}
+

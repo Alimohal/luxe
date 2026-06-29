@@ -1,0 +1,223 @@
+@keyframes call-gradient-move {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes call-blob-float-1 {
+  0%, 100% { transform: translate(-15%, -15%) scale(1); }
+  50%      { transform: translate(20%, 10%) scale(1.35); }
+}
+
+@keyframes call-blob-float-2 {
+  0%, 100% { transform: translate(10%, 15%) scale(1.1); }
+  50%      { transform: translate(-20%, -10%) scale(0.85); }
+}
+
+@keyframes call-blob-float-3 {
+  0%, 100% { transform: translate(-10%, 10%) scale(0.9); }
+  50%      { transform: translate(15%, -15%) scale(1.2); }
+}
+
+.call-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 64px 24px 48px;
+  background: linear-gradient(160deg, #1f1147, #4a1d6b, #03363D, #2a1454, #1f1147);
+  background-size: 400% 400%;
+  animation: call-gradient-move 9s ease infinite;
+  color: #fff;
+  text-align: center;
+  overflow: hidden;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: 0;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0.55;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  &::before {
+    width: 65vw;
+    height: 65vw;
+    top: -15%;
+    left: -20%;
+    background: radial-gradient(circle, rgba(3, 54, 61, 0.6), transparent 70%);
+    animation: call-blob-float-1 14s ease-in-out infinite;
+  }
+
+  &::after {
+    width: 75vw;
+    height: 75vw;
+    bottom: -20%;
+    right: -20%;
+    background: radial-gradient(circle, rgba(124, 58, 237, 0.55), transparent 70%);
+    animation: call-blob-float-2 17s ease-in-out infinite;
+  }
+
+  &.video-connected {
+    justify-content: flex-end;
+    padding: 0 0 32px;
+    background: #000;
+    animation: none;
+
+    &::before,
+    &::after {
+      display: none;
+    }
+  }
+}
+
+// A third, smaller blob drifting behind the avatar - layered with the two
+// pseudo-elements above for a fuller "aurora" effect.
+.call-avatar-glow {
+  position: absolute;
+  top: 10%;
+  left: 50%;
+  width: 80vw;
+  height: 80vw;
+  margin-left: -40vw;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.16), transparent 65%);
+  filter: blur(50px);
+  z-index: 0;
+  pointer-events: none;
+  animation: call-blob-float-3 18s ease-in-out infinite;
+}
+
+.call-remote-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000;
+}
+
+.call-local-video {
+  position: absolute;
+  top: 24px;
+  right: 16px;
+  width: 110px;
+  height: 150px;
+  border-radius: 14px;
+  object-fit: cover;
+  background: #111;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  z-index: 1;
+
+  &.hidden { display: none; }
+}
+
+.call-avatar {
+  position: relative;
+  z-index: 1;
+  margin-top: 40px;
+  width: 128px;
+  height: 128px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 42px;
+  font-weight: 600;
+  color: #fff;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+  animation: call-avatar-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes call-avatar-pulse {
+  0%, 100% { box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3), 0 0 0 0 rgba(255, 255, 255, 0.25); }
+  50%      { box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3), 0 0 0 18px rgba(255, 255, 255, 0); }
+}
+
+.call-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  z-index: 1;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+.call-name {
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.call-status {
+  font-size: 15px;
+  opacity: 0.8;
+  text-transform: capitalize;
+}
+
+.call-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  z-index: 1;
+}
+
+.call-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  font-size: 26px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.18);
+  transition: transform 0.15s ease, background 0.15s ease;
+
+  &:active { transform: scale(0.92); }
+
+  &.secondary {
+    width: 52px;
+    height: 52px;
+    font-size: 22px;
+  }
+
+  &.accept {
+    background: #22c55e;
+  }
+
+  &.decline,
+  &.end {
+    background: #ef4444;
+  }
+
+  // Rotate the phone icon to the classic "hang up" orientation.
+  &.end ion-icon {
+    transform: rotate(135deg);
+  }
+}
+
+.call-error-toast {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 16px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20001;
+  background: rgba(0, 0, 0, 0.8);
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-size: 14px;
+  max-width: 90vw;
+  text-align: center;
+}

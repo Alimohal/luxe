@@ -1,0 +1,47 @@
+<div
+  class="footer"
+  [class.nav-right]="navDir === 1"
+  [class.nav-left]="navDir === -1"
+  [class.nav-moving]="navMoving"
+  [class.nav-snap]="navSnap"
+  [style.--active]="activeIndex"
+>
+  <div class="indicator">
+    <div class="ftrimg">
+      <div class="indicator-circle" [class.active]="ringOn">
+        <ion-icon [name]="activeIcon"></ion-icon>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-item" [class.active]="isActive(0)" (click)="setActive(0)">
+    <span class="fi-icon"><ion-icon name="home"></ion-icon></span>
+    <span class="tab-label">Home</span>
+  </div>
+  <div class="footer-item" [class.active]="isActive(1)" (click)="setActive(1)">
+    <span class="fi-icon"><ion-icon name="compass"></ion-icon></span>
+    <span class="tab-label">Explore</span>
+  </div>
+  <div class="footer-item" [class.active]="isActive(2)" (click)="setActive(2)">
+    <span class="fi-icon">
+      <ion-icon name="heart"></ion-icon>
+      @if (data.favtCount() > 0 && !isActive(2)) {
+        <span class="nav-badge">{{ data.favtCount() > 99 ? '99+' : data.favtCount() }}</span>
+      }
+    </span>
+    <span class="tab-label">Favourite</span>
+  </div>
+  <div class="footer-item" [class.active]="isActive(3)" (click)="setActive(3)">
+    <span class="fi-icon">
+      <ion-icon name="cart"></ion-icon>
+      @if (data.cartCount() > 0 && !isActive(3)) {
+        <span class="nav-badge">{{ data.cartCount() > 99 ? '99+' : data.cartCount() }}</span>
+      }
+    </span>
+    <span class="tab-label">Cart</span>
+  </div>
+  <div class="footer-item" [class.active]="isActive(4)" (click)="setActive(4)">
+    <span class="fi-icon"><ion-icon name="person"></ion-icon></span>
+    <span class="tab-label">Profile</span>
+  </div>
+</div>

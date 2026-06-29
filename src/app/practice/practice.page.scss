@@ -1,0 +1,10 @@
+
+.main{
+  height: 250px;
+  width: 300px;
+  margin-top: 100px;
+  margin-left: auto;
+  margin-right: auto;
+  background-color: black;
+  clip-path: path('M 20 0 H 280 Q 300 0 300 20 V 167.5 Q 300 187.5 280 187.5 H 240 Q 225 187.5 225 202.5 L 225 250 L 162 197 Q 150 187.5 130 187.5 H 20 Q 0 187.5 0 167.5 V 20 Q 0 0 20 0 Z');
+}

@@ -1,0 +1,2910 @@
+// ─── Brand Tokens ───────────────────────────────────────────────
+$brand: #03363D;
+$brand2: #325F64;
+$bg: #f5f5f7;
+$text-dark: #111111;
+$text-mid: #666666;
+$text-light: #999999;
+$radius: 18px;
+
+@keyframes bubbleIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes statusPulse {
+
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55);
+  }
+
+  50% {
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0);
+  }
+}
+
+@keyframes threadFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// ─── ROOT ───────────────────────────────────────────────────────
+.chat-main {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 100vh;
+  min-width: 0;
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  background: $bg;
+
+  &.embedded {
+    min-height: 0;
+  }
+
+  &.just-loaded {
+
+    .chat-navbar,
+    .chat-messages,
+    .chat-input-bar {
+      animation: threadFadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+  }
+}
+
+// ─── NAVBAR ─────────────────────────────────────────────────────
+.chat-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  margin: 10px 5% 0;
+  padding: 0 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.07);
+  flex-shrink: 0;
+
+  .nav-icon {
+    font-size: 22px;
+    color: $text-dark;
+    cursor: pointer;
+    transition: transform 0.2s ease, color 0.2s ease;
+
+    &:active {
+      transform: scale(0.85);
+      color: $brand;
+    }
+
+    &.disabled {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+  }
+
+  .nav-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .nav-avatar {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+
+    .nav-avatar-initials {
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+    }
+  }
+
+  .nav-status-dot {
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #9ca3af;
+    border: 2px solid #fff;
+    transition: background 0.3s ease;
+
+    &.online {
+      background: #10b981;
+      animation: statusPulse 2s ease-out infinite;
+    }
+  }
+
+  .nav-user-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .nav-user-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: $text-dark;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .nav-support-badge {
+    font-size: 14px;
+    color: $brand;
+    flex-shrink: 0;
+  }
+
+  .nav-user-status {
+    font-size: 12px;
+    color: $text-light;
+    display: flex;
+    align-items: center;
+  }
+}
+
+// Embedded (admin "Chat Support" split view): tighter, fixed side margins
+// instead of the 5% used by the full-screen page.
+.chat-main.embedded .chat-navbar {
+  margin: 10px 10px 0;
+}
+
+// Push the floating navbar clear of the device status bar/notch on phones.
+@media (max-width: 480px) {
+  .chat-navbar {
+    margin-top: 30px;
+    transition: margin 0.3s ease, width 0.3s ease, height 0.3s ease,
+      border-radius 0.3s ease, background 0.3s ease, backdrop-filter 0.3s ease;
+  }
+
+  // The embedded (admin Chat Support) navbar otherwise keeps its tighter
+  // `margin: 10px 10px 0` (higher specificity than the rule above) and ends
+  // up under the status bar on phones - match the full-screen page here too.
+  .chat-main.embedded .chat-navbar {
+    margin-top: 30px;
+  }
+
+  .nav-overflow-menu {
+    top: 96px;
+    transition: top 0.3s ease;
+  }
+
+  // Once the messages list scrolls past the top, the floating pill stays put
+  // (same size/position) but turns glassier - mirrors the Profile page's
+  // "scrolled" navbar state without docking edge-to-edge.
+  .chat-main.nav-scrolled {
+    .chat-navbar {
+      background: rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(22px);
+    }
+  }
+}
+
+// On very narrow phones the name/status text and nav icons start crowding
+// each other - shrink the navbar text so everything fits on one line.
+@media (max-width: 400px) {
+  .chat-navbar {
+    gap: 8px;
+    padding: 0 12px;
+
+    .nav-user {
+      gap: 8px;
+    }
+
+    .nav-user-name {
+      font-size: 13px;
+    }
+
+    .nav-support-badge {
+      font-size: 12px;
+    }
+
+    .nav-user-status {
+      font-size: 10.5px;
+    }
+  }
+}
+
+// ─── SEARCH ROW ─────────────────────────────────────────────────
+.chat-search-row {
+  animation: bubbleIn 0.2s ease both;
+
+  .chat-search-input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 15px;
+    font-weight: 600;
+    color: $text-dark;
+    padding: 6px 0;
+
+    &::placeholder {
+      color: $text-light;
+      font-weight: 400;
+    }
+  }
+
+  .chat-search-count {
+    font-size: 12px;
+    font-weight: 700;
+    color: $text-mid;
+    white-space: nowrap;
+  }
+
+  .chat-search-nav {
+    font-size: 19px;
+
+    &.disabled {
+      opacity: 0.3;
+      pointer-events: none;
+    }
+  }
+}
+
+// ─── SELECTION MODE NAVBAR ──────────────────────────────────────
+.chat-selection-row {
+  animation: bubbleIn 0.2s ease both;
+
+  .chat-selection-count {
+    flex: 1;
+    font-size: 15px;
+    font-weight: 700;
+    color: $text-dark;
+  }
+}
+
+// ─── OVERFLOW MENU ──────────────────────────────────────────────
+.overflow-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10052;
+  background: transparent;
+  pointer-events: none;
+
+  &.visible {
+    pointer-events: all;
+  }
+}
+
+@keyframes nomItemIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.nav-overflow-menu {
+  position: fixed;
+  top: 76px;
+  right: 12px;
+  width: min(60vw, 220px);
+  background: #fff;
+  border-radius: 14px;
+  padding: 6px;
+  z-index: 10053;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-10px) scale(0.96);
+  transform-origin: top right;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.22s ease, visibility 0.22s;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+
+  &.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: all;
+    transform: translateY(0) scale(1);
+
+    .nom-item {
+      animation: nomItemIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+  }
+}
+
+.nom-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: $text-dark;
+  border-radius: 10px;
+  transition: background 0.18s, transform 0.15s ease;
+
+  ion-icon {
+    font-size: 17px;
+    color: $text-mid;
+  }
+
+  &:active {
+    background: #f5f5f5;
+    transform: scale(0.98);
+  }
+
+  &.danger {
+    color: #ef4444;
+
+    ion-icon {
+      color: #ef4444;
+    }
+  }
+}
+
+.nom-divider {
+  height: 1px;
+  margin: 4px 6px;
+  background: #f0f0f0;
+}
+
+// ─── TYPING INDICATOR ───────────────────────────────────────────
+@keyframes typingBounce {
+
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+
+  30% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+
+.typing-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: $brand;
+  font-weight: 700;
+  animation: bubbleIn 0.2s ease both;
+}
+
+.typing-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+
+  span {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: $brand;
+    animation: typingBounce 1.1s ease-in-out infinite;
+
+    &:nth-child(2) {
+      animation-delay: 0.15s;
+    }
+
+    &:nth-child(3) {
+      animation-delay: 0.3s;
+    }
+  }
+}
+
+.typing-row {
+  animation: bubbleIn 0.25s ease both;
+}
+
+.typing-bubble {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 13px 16px;
+  cursor: default;
+
+  &:active {
+    transform: none;
+  }
+}
+
+.typing-bubble-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: $text-light;
+  animation: typingBounce 1.1s ease-in-out infinite;
+
+  &:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  &:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+}
+
+
+
+// ─── ERROR ──────────────────────────────────────────────────────
+.chat-error-msg {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 14px 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+  font-size: 12.5px;
+  font-weight: 600;
+  animation: bubbleIn 0.25s ease both;
+  flex-shrink: 0;
+
+  ion-icon {
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+}
+
+// ─── MESSAGES ───────────────────────────────────────────────────
+// Two-layer WhatsApp-style doodle wallpaper. Both layers are driven
+// by a requestAnimationFrame loop in the component (pointer + scroll
+// parallax) — no CSS animation needed here.
+.chat-messages {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 14px;
+  overflow-y: auto;
+  position: relative;
+
+  background-color: $bg;
+  // Simple WhatsApp-style doodle wallpaper - a small set of basic icon
+  // shapes at low opacity, tiled and animated via startBgAnim() (pointer +
+  // scroll parallax). Back to the original minimal version.
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320'%3E%3Cg fill='%2303363D' opacity='0.08'%3E%3Cpath d='M0,9 C-7,3 -11,-2 -11,-6 a5,4,0,0,1,11,-2 a5,4,0,0,1,11,2 C11,-2 7,3 0,9 Z' transform='translate(40,40) rotate(10)'/%3E%3Cpolygon points='0,-10 2.9,-3.1 9.5,-3.1 4.1,1.1 5.9,8 0,3.9 -5.9,8 -4.1,1.1 -9.5,-3.1 -2.9,-3.1' transform='translate(160,35) rotate(-15)'/%3E%3Cpath fill='none' stroke='%2303363D' stroke-width='1.5' d='M-12,-8 h24 a4,4,0,0,1,4,4 v8 a4,4,0,0,1,-4,4 H-2 L-7,12 V8 H-12 a4,4,0,0,1,-4,-4 v-8 a4,4,0,0,1,4,-4 Z' transform='translate(270,50) rotate(5)'/%3E%3Cg transform='translate(270,50) rotate(5)'%3E%3Ccircle cx='-6' cy='0' r='1.3'/%3E%3Ccircle cx='0' cy='0' r='1.3'/%3E%3Ccircle cx='6' cy='0' r='1.3'/%3E%3C/g%3E%3Cg transform='translate(60,140)'%3E%3Ccircle r='9' fill='none' stroke='%2303363D' stroke-width='1.4'/%3E%3Ccircle cx='-3.2' cy='-2.5' r='1.2'/%3E%3Ccircle cx='3.2' cy='-2.5' r='1.2'/%3E%3Cpath d='M-4,3 Q0,7 4,3' fill='none' stroke='%2303363D' stroke-width='1.3' stroke-linecap='round'/%3E%3C/g%3E%3Crect x='-9' y='-3' width='18' height='6' rx='3' transform='translate(180,120) rotate(45)'/%3E%3Cg transform='translate(280,150) rotate(-10)'%3E%3Ccircle cx='-5' cy='7' r='3'/%3E%3Ccircle cx='7' cy='5' r='3'/%3E%3Cline x1='-2' y1='7' x2='-2' y2='-9' stroke='%2303363D' stroke-width='1.6'/%3E%3Cline x1='10' y1='5' x2='10' y2='-7' stroke='%2303363D' stroke-width='1.6'/%3E%3Cline x1='-2' y1='-9' x2='10' y2='-7' stroke='%2303363D' stroke-width='1.6'/%3E%3C/g%3E%3Cg transform='translate(40,220)'%3E%3Ccircle r='4'/%3E%3Cellipse cy='-8' rx='2' ry='4'/%3E%3Cellipse cy='-8' rx='2' ry='4' transform='rotate(60)'/%3E%3Cellipse cy='-8' rx='2' ry='4' transform='rotate(120)'/%3E%3Cellipse cy='-8' rx='2' ry='4' transform='rotate(180)'/%3E%3Cellipse cy='-8' rx='2' ry='4' transform='rotate(240)'/%3E%3Cellipse cy='-8' rx='2' ry='4' transform='rotate(300)'/%3E%3C/g%3E%3Cpath d='M0,-9 L9,0 L0,9 L-9,0 Z' fill='none' stroke='%2303363D' stroke-width='1.4' transform='translate(150,210) rotate(15)'/%3E%3Cpath d='M0,9 C-7,3 -11,-2 -11,-6 a5,4,0,0,1,11,-2 a5,4,0,0,1,11,2 C11,-2 7,3 0,9 Z' transform='translate(260,230) rotate(-20)'/%3E%3Cpolygon points='0,-10 2.9,-3.1 9.5,-3.1 4.1,1.1 5.9,8 0,3.9 -5.9,8 -4.1,1.1 -9.5,-3.1 -2.9,-3.1' transform='translate(70,290) rotate(8)'/%3E%3Cpath fill='none' stroke='%2303363D' stroke-width='1.5' d='M-12,-8 h24 a4,4,0,0,1,4,4 v8 a4,4,0,0,1,-4,4 H-2 L-7,12 V8 H-12 a4,4,0,0,1,-4,-4 v-8 a4,4,0,0,1,4,-4 Z' transform='translate(180,280) rotate(-5)'/%3E%3Cg transform='translate(180,280) rotate(-5)'%3E%3Ccircle cx='-6' cy='0' r='1.3'/%3E%3Ccircle cx='0' cy='0' r='1.3'/%3E%3Ccircle cx='6' cy='0' r='1.3'/%3E%3C/g%3E%3Cg transform='translate(290,270) rotate(12)'%3E%3Ccircle r='9' fill='none' stroke='%2303363D' stroke-width='1.4'/%3E%3Ccircle cx='-3.2' cy='-2.5' r='1.2'/%3E%3Ccircle cx='3.2' cy='-2.5' r='1.2'/%3E%3Cpath d='M-4,3 Q0,7 4,3' fill='none' stroke='%2303363D' stroke-width='1.3' stroke-linecap='round'/%3E%3C/g%3E%3Crect x='-9' y='-3' width='18' height='6' rx='3' transform='translate(30,170) rotate(-25)'/%3E%3Cg transform='translate(120,60) rotate(18)'%3E%3Ccircle cx='-5' cy='7' r='3'/%3E%3Ccircle cx='7' cy='5' r='3'/%3E%3Cline x1='-2' y1='7' x2='-2' y2='-9' stroke='%2303363D' stroke-width='1.6'/%3E%3Cline x1='10' y1='5' x2='10' y2='-7' stroke='%2303363D' stroke-width='1.6'/%3E%3Cline x1='-2' y1='-9' x2='10' y2='-7' stroke='%2303363D' stroke-width='1.6'/%3E%3C/g%3E%3Cg transform='translate(220,180) rotate(-8)'%3E%3Ccircle r='4'/%3E%3Cellipse cy='-8' rx='2' ry='4'/%3E%3Cellipse cy='-8' rx='2' ry='4' transform='rotate(60)'/%3E%3Cellipse cy='-8' rx='2' ry='4' transform='rotate(120)'/%3E%3Cellipse cy='-8' rx='2' ry='4' transform='rotate(180)'/%3E%3Cellipse cy='-8' rx='2' ry='4' transform='rotate(240)'/%3E%3Cellipse cy='-8' rx='2' ry='4' transform='rotate(300)'/%3E%3C/g%3E%3Cpath d='M0,-9 L9,0 L0,9 L-9,0 Z' fill='none' stroke='%2303363D' stroke-width='1.4' transform='translate(270,300) rotate(22)'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 320px 320px;
+  will-change: background-position;
+}
+
+.chat-empty {
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: $text-light;
+  text-align: center;
+  font-size: 14px;
+  padding: 40px 20px;
+
+  ion-icon {
+    font-size: 40px;
+    color: rgba(3, 54, 61, 0.25);
+  }
+}
+
+.chat-bubble-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  animation: bubbleIn 0.25s ease both;
+  transition: background 0.18s ease;
+
+  &.mine {
+    justify-content: flex-end;
+  }
+
+  &.selection-mode {
+    cursor: pointer;
+    border-radius: 12px;
+    -webkit-tap-highlight-color: transparent;
+
+    &:active {
+      background: rgba(0, 0, 0, 0.03);
+    }
+  }
+
+  &.selected {
+    background: rgba(3, 54, 61, 0.08);
+    border-radius: 12px;
+  }
+
+  // Reaction badges float below the bubble's bottom edge - add breathing
+  // room so they don't crowd the next message underneath.
+  &.has-reactions {
+    margin-bottom: 14px;
+  }
+}
+
+.chat-select-check {
+  flex-shrink: 0;
+  font-size: 20px;
+  color: $text-light;
+  transition: color 0.2s ease, transform 0.2s ease;
+
+  &.checked {
+    color: $brand;
+    transform: scale(1.1);
+  }
+}
+
+.chat-bubble {
+  max-width: 75%;
+  padding: 9px 13px 7px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  border-bottom-left-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+
+  &:active {
+    transform: scale(0.97);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+
+    .chat-bubble-media {
+      filter: brightness(0.92);
+    }
+  }
+
+  .chat-bubble-text {
+    font-size: 14.5px;
+    color: $text-dark;
+    line-height: 1.4;
+    word-break: break-word;
+    white-space: pre-wrap;
+  }
+
+  .chat-bubble-time {
+    align-self: flex-end;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 10.5px;
+    color: $text-light;
+  }
+
+  .chat-bubble-tick {
+    font-size: 13px;
+    color: $text-light;
+    transition: color 0.25s ease, transform 0.25s ease;
+
+    &.read {
+      color: $text-dark;
+    }
+  }
+
+  &.has-media {
+    padding: 4px;
+    gap: 1px;
+    overflow: hidden;
+
+    .chat-bubble-text {
+      padding: 5px 6px 0;
+    }
+
+    .chat-bubble-time {
+      padding: 0 6px 1px;
+    }
+  }
+
+  .chat-bubble-media {
+    display: block;
+    width: 100%;
+    max-height: 320px;
+    object-fit: cover;
+    border-radius: 13px;
+    background: rgba(0, 0, 0, 0.22);
+    transition: transform 0.35s ease, filter 0.25s ease;
+  }
+
+  // A lighter, softer tint for sent photos/videos - the full-strength
+  // gradient made the frame around media look heavy and clashed with images.
+  &.mine.has-media {
+    background: linear-gradient(135deg, rgba(61, 150, 83, 0.14), rgba(36, 100, 56, 0.14));
+
+    .chat-bubble-text {
+      color: $text-dark;
+    }
+
+    .chat-bubble-time {
+      color: rgba(36, 100, 56, 0.85);
+    }
+
+    .chat-bubble-tick {
+      color: rgba(36, 100, 56, 0.85);
+
+      &.read {
+        color: #0284c7;
+      }
+    }
+  }
+
+  .chat-bubble-audio {
+    display: block;
+    width: 100%;
+    min-width: 200px;
+    max-width: 240px;
+    height: 32px;
+  }
+
+  &.mine .chat-bubble-audio {
+    filter: invert(1) hue-rotate(180deg);
+  }
+
+  .chat-bubble-doc {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 180px;
+    max-width: 240px;
+    padding: 4px;
+    border-radius: 12px;
+    text-decoration: none;
+    transition: background 0.15s ease;
+
+    &:active {
+      background: rgba(0, 0, 0, 0.04);
+    }
+  }
+
+  &.mine .chat-bubble-doc:active {
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  .chat-bubble-doc-icon {
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #ffa751, #ffe259);
+
+    ion-icon {
+      font-size: 18px;
+      color: #fff;
+    }
+  }
+
+  .chat-bubble-doc-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .chat-bubble-doc-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: $text-dark;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .chat-bubble-doc-size {
+    font-size: 10.5px;
+    color: $text-light;
+  }
+
+  &.mine {
+    .chat-bubble-doc-name {
+      color: #fff;
+    }
+
+    .chat-bubble-doc-size {
+      color: rgba(255, 255, 255, 0.75);
+    }
+  }
+
+  .chat-bubble-doc-download {
+    flex-shrink: 0;
+    font-size: 16px;
+    color: $text-light;
+  }
+
+  &.mine .chat-bubble-doc-download {
+    color: rgba(255, 255, 255, 0.75);
+  }
+
+  // ── View-once media ────────────────────────────────────────────
+  .chat-viewonce-bubble {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 160px;
+    padding: 10px 14px;
+    border: none;
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.05);
+    color: $text-dark;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+
+    ion-icon {
+      font-size: 17px;
+      color: $brand;
+    }
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.85;
+    }
+
+    &.opened {
+      color: $text-light;
+      font-weight: 600;
+
+      ion-icon {
+        color: $text-light;
+      }
+    }
+  }
+
+  &.mine .chat-viewonce-bubble {
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+
+    ion-icon {
+      color: #fff;
+    }
+
+    &.opened {
+      color: rgba(255, 255, 255, 0.75);
+
+      ion-icon {
+        color: rgba(255, 255, 255, 0.75);
+      }
+    }
+  }
+
+  // ── Location card ─────────────────────────────────────────────
+  .chat-location-card {
+    cursor: pointer;
+    border-radius: 14px;
+    overflow: hidden;
+    min-width: 220px;
+    transition: opacity 0.15s ease;
+    &:active { opacity: 0.85; }
+  }
+
+  .chat-location-map {
+    position: relative;
+    height: 120px;
+    // Terrain-like map background
+    background:
+      repeating-linear-gradient(
+        90deg,
+        rgba(255,255,255,0.10) 0px, rgba(255,255,255,0.10) 1px,
+        transparent 1px, transparent 30px
+      ),
+      repeating-linear-gradient(
+        0deg,
+        rgba(255,255,255,0.10) 0px, rgba(255,255,255,0.10) 1px,
+        transparent 1px, transparent 30px
+      ),
+      linear-gradient(160deg, #a8d5a2 0%, #6fb86a 40%, #4da35a 70%, #3a9150 100%);
+    // Simulated road / path streaks
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(72deg, transparent 40%, rgba(255,255,255,0.28) 40%, rgba(255,255,255,0.28) 42%, transparent 42%),
+        linear-gradient(158deg, transparent 52%, rgba(255,255,255,0.18) 52%, rgba(255,255,255,0.18) 54%, transparent 54%);
+    }
+  }
+
+  .chat-location-marker {
+    position: absolute;
+    bottom: 50%;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    filter: drop-shadow(0 3px 8px rgba(0,0,0,0.35));
+  }
+
+  .chat-location-pin-head {
+    width: 38px;
+    height: 38px;
+    background: $brand;
+    border: 3px solid #fff;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    ion-icon {
+      transform: rotate(45deg);
+      font-size: 18px;
+      color: #fff;
+    }
+  }
+
+  .chat-location-pin-shadow {
+    width: 10px;
+    height: 5px;
+    background: rgba(0,0,0,0.22);
+    border-radius: 50%;
+    margin-top: 1px;
+  }
+
+  .chat-location-footer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.97);
+    border-top: 1px solid rgba(0,0,0,0.05);
+  }
+
+  .chat-location-text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    overflow: hidden;
+  }
+
+  .chat-location-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #111;
+  }
+
+  .chat-location-sub {
+    font-size: 11px;
+    color: $text-light;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .chat-location-open-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: $brand;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    ion-icon { font-size: 15px; color: #fff; }
+  }
+
+  &.mine {
+    .chat-location-footer {
+      background: rgba(25, 70, 38, 0.82);
+      border-top-color: rgba(255,255,255,0.08);
+    }
+    .chat-location-title { color: rgba(255,255,255,0.95); }
+    .chat-location-sub   { color: rgba(255,255,255,0.55); }
+    .chat-location-open-btn {
+      background: rgba(255,255,255,0.18);
+      ion-icon { color: rgba(255,255,255,0.9); }
+    }
+  }
+
+  &.mine {
+    background: linear-gradient(135deg, #3d9653, #246438);
+    border-bottom-left-radius: 16px;
+    border-bottom-right-radius: 4px;
+
+    .chat-bubble-text {
+      color: #fff;
+    }
+
+    .chat-bubble-time {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .chat-bubble-tick {
+      color: #fff;
+
+      &.read {
+        color: #38bdf8;
+      }
+    }
+  }
+}
+
+// ─── CALL LOG BUBBLES ────────────────────────────────────────────
+.chat-bubble.call-log {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  min-width: 190px;
+  padding: 8px 12px 8px 8px;
+
+  .call-log-icon {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(3, 54, 61, 0.1);
+    color: $brand;
+    font-size: 17px;
+
+    &.missed {
+      background: rgba(239, 68, 68, 0.12);
+      color: #ef4444;
+    }
+  }
+
+  .call-log-info {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .call-log-label {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: $text-dark;
+  }
+
+  .call-log-duration {
+    font-size: 11px;
+    color: $text-light;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .call-log-time {
+    align-self: flex-end;
+    flex-shrink: 0;
+  }
+
+  &.missed:not(.mine) .call-log-label {
+    color: #ef4444;
+  }
+
+  &.mine {
+    .call-log-icon {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+    }
+
+    .call-log-label {
+      color: #fff;
+    }
+
+    .call-log-duration {
+      color: rgba(255, 255, 255, 0.75);
+    }
+  }
+}
+
+// ─── STARRED / DELETED MESSAGES ─────────────────────────────────
+.chat-bubble-star {
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  font-size: 13px;
+  color: #ffc107;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.15));
+}
+
+.chat-bubble {
+  position: relative;
+}
+
+// ─── EMOJI REACTIONS ─────────────────────────────────────────────
+.chat-bubble-reactions {
+  position: absolute;
+  bottom: -10px;
+  right: 6px;
+  display: flex;
+  gap: 2px;
+  background: #fff;
+  border-radius: 10px;
+  padding: 1px 5px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.reaction-badge {
+  font-size: 12px;
+  line-height: 1.4;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+
+@keyframes popIn {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+
+  65% {
+    transform: scale(1.12);
+  }
+
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+// Big heart that briefly pops over a bubble on double-tap, like
+// Instagram/WhatsApp's "double-tap to like".
+.chat-bubble-heart-pop {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  font-size: 52px;
+  line-height: 1;
+  pointer-events: none;
+  z-index: 6;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.25));
+  animation: heartPop 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes heartPop {
+  0% {
+    transform: translate(-50%, -50%) scale(0.3);
+    opacity: 0;
+  }
+
+  30% {
+    transform: translate(-50%, -50%) scale(1.25);
+    opacity: 1;
+  }
+
+  55% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translate(-50%, -50%) scale(1.15);
+    opacity: 0;
+  }
+}
+
+.chat-bubble-deleted {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-style: italic;
+  color: $text-light;
+  background: rgba(0, 0, 0, 0.03);
+  cursor: default;
+
+  &:active {
+    transform: none;
+  }
+
+  ion-icon {
+    font-size: 15px;
+  }
+
+  &.mine {
+    background: rgba(0, 0, 0, 0.04);
+
+    ion-icon,
+    span {
+      color: $text-light;
+    }
+  }
+}
+
+// ─── SEARCH HIGHLIGHTING ────────────────────────────────────────
+.chat-search-hit {
+  background: rgba(255, 213, 79, 0.85);
+  color: $text-dark;
+  border-radius: 3px;
+  padding: 0 1px;
+}
+
+.chat-bubble.mine .chat-search-hit {
+  background: rgba(255, 255, 255, 0.9);
+  color: #246438;
+}
+
+@keyframes searchFlash {
+
+  0%,
+  100% {
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  }
+
+  25%,
+  75% {
+    box-shadow: 0 0 0 4px rgba(255, 196, 0, 0.45);
+  }
+}
+
+.chat-bubble-row.search-current .chat-bubble {
+  animation: searchFlash 1.2s ease-in-out;
+}
+
+// ─── DATE SEPARATOR ─────────────────────────────────────────────
+.chat-date-sep {
+  display: flex;
+  justify-content: center;
+  margin: 6px 0 2px;
+  animation: bubbleIn 0.25s ease both;
+
+  span {
+    font-size: 11px;
+    font-weight: 700;
+    color: $text-mid;
+    background: rgba(255, 255, 255, 0.85);
+    padding: 4px 14px;
+    border-radius: 999px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+  }
+}
+
+// ─── SCROLL TO LATEST FAB ─────────────────────────────────────────
+.chat-scroll-fab-wrap {
+  position: absolute;
+  right: 16px;
+  // Clears the input bar (~62px tall) with a comfortable gap - this used to
+  // be a flat 12px, which put the FAB inside the input bar's own footprint,
+  // overlapping the send button instead of floating above it.
+  bottom: calc(74px + env(safe-area-inset-bottom));
+  z-index: 55;
+  pointer-events: none;
+  transition: bottom 0.2s ease;
+
+  // The pending-attachment preview adds its own row above the input bar -
+  // lift the FAB further so it clears that too instead of overlapping it.
+  &.raised {
+    bottom: calc(146px + env(safe-area-inset-bottom));
+  }
+}
+
+.chat-scroll-fab {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  color: $brand;
+  font-size: 19px;
+  cursor: pointer;
+  pointer-events: all;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+  animation: bubbleIn 0.25s ease both;
+  transition: transform 0.18s ease;
+
+  &:active {
+    transform: scale(0.9);
+  }
+}
+
+.chat-scroll-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, $brand, $brand2);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fff;
+  animation: badgePop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes badgePop {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+// ─── ATTACHMENT PREVIEW ─────────────────────────────────────────
+.chat-media-preview {
+  position: relative;
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  margin: 0 12px 8px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+  animation: bubbleIn 0.2s ease both;
+
+  img,
+  video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    background: #000;
+  }
+
+  &-remove {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 20px;
+    height: 20px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+
+    &:active {
+      transform: scale(0.85);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+  }
+
+  &.uploading {
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: sendSpin 0.7s linear infinite;
+    }
+  }
+
+  // A voice-clip preview is a wide pill (icon + audio player) instead of a
+  // square thumbnail.
+  &.audio-preview {
+    width: auto;
+    height: 44px;
+    max-width: calc(100% - 24px);
+    border-radius: 999px;
+    background: $bg;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 36px 0 10px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+
+    .chat-media-preview-audio-icon {
+      flex-shrink: 0;
+      font-size: 18px;
+      color: $brand;
+    }
+
+    audio {
+      width: 100%;
+      height: 32px;
+    }
+
+    &.uploading::before {
+      border-radius: 999px;
+    }
+  }
+
+  // A document preview is a wide pill with a file icon + name/size, similar
+  // to the audio preview but without a media element.
+  &.document-preview {
+    width: auto;
+    height: 44px;
+    max-width: calc(100% - 24px);
+    border-radius: 14px;
+    background: $bg;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 36px 0 10px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+
+    .chat-media-preview-doc-icon {
+      flex-shrink: 0;
+      font-size: 20px;
+      color: $brand;
+    }
+
+    .chat-media-preview-doc-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .chat-media-preview-doc-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: $text-dark;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chat-media-preview-doc-size {
+      font-size: 10.5px;
+      color: $text-light;
+    }
+
+    &.uploading::before {
+      border-radius: 14px;
+    }
+  }
+}
+
+// ─── INPUT BAR ──────────────────────────────────────────────────
+.chat-input-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.06);
+  flex-shrink: 0;
+
+  .chat-file-input {
+    display: none;
+  }
+
+  .chat-attach-btn {
+    font-size: 24px;
+    color: $text-mid;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: color 0.2s ease, transform 0.15s ease;
+
+    &:active {
+      transform: scale(0.85);
+      color: $brand;
+    }
+  }
+
+  .chat-input {
+    flex: 1;
+    border: 1.5px solid transparent;
+    outline: none;
+    background: $bg;
+    border-radius: 999px;
+    padding: 11px 16px;
+    font-size: 14.5px;
+    color: $text-dark;
+    transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+
+    &::placeholder {
+      color: $text-light;
+    }
+
+    &:focus {
+      border-color: rgba(3, 54, 61, 0.35);
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(3, 54, 61, 0.08);
+    }
+  }
+
+  .chat-send-btn {
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, $brand, $brand2);
+    color: #fff;
+    font-size: 18px;
+    cursor: pointer;
+    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 4px 14px rgba(3, 54, 61, 0.35);
+
+    ion-icon {
+      transform: translateX(-1px);
+    }
+
+    &:active:not(:disabled) {
+      transform: scale(0.85) rotate(-8deg);
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      box-shadow: none;
+      cursor: default;
+      transform: scale(0.92);
+    }
+
+    &.sending {
+      opacity: 0.75;
+
+      ion-icon {
+        animation: sendSpin 0.7s linear infinite;
+      }
+    }
+  }
+
+  .chat-mic-btn {
+    &:active {
+      transform: scale(0.8);
+      color: $brand;
+    }
+  }
+}
+
+// Asks how many times the next message/attachment may be opened - lives in
+// both the input bar and the recording bar (so it's reachable for voice
+// messages too), hence a standalone rule rather than nested under either.
+.chat-viewlimit-btn {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: $text-mid;
+  cursor: pointer;
+  transition: color 0.25s ease, transform 0.15s ease, background 0.25s ease;
+
+  .vl-dial {
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  &:active {
+    transform: scale(0.8) rotate(-8deg);
+
+    .vl-dial {
+      transform: scale(0.85);
+    }
+  }
+
+  &.active {
+    color: $brand;
+    background: rgba(3, 54, 61, 0.12);
+    animation: dialGlowPulse 1.8s ease-in-out infinite;
+
+    // Plays once right after a selection is made, not on every render while
+    // active - CSS only (re)starts a keyframe animation when the rule that
+    // applies it newly matches, which happens exactly once when .active is
+    // first added.
+    .vl-dial-ticks {
+      animation: dialTickPulse 0.9s ease-in-out 1 both;
+    }
+
+    .vl-dial-num {
+      animation: badgePop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+    animation: none;
+  }
+}
+
+// A circular dial of tick marks (like a stopwatch face) with the selected
+// count in the middle - the same visual language WhatsApp uses for its own
+// "view once" icon, generalized here to 1/2/3 views instead of just one.
+.vl-dial {
+  display: block;
+  overflow: visible;
+}
+
+.vl-dial-ticks line {
+  stroke: currentColor;
+  stroke-width: 1.6px;
+  stroke-linecap: round;
+}
+
+.vl-dial-num {
+  fill: currentColor;
+  font-size: 9.5px;
+  font-weight: 800;
+  font-family: inherit;
+}
+
+@keyframes dialGlowPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(3, 54, 61, 0.32); }
+  50%      { box-shadow: 0 0 0 7px rgba(3, 54, 61, 0.1); }
+}
+
+// A slow continuous spin of just the tick ring (the number stays put) -
+// reads like a quietly ticking countdown rather than a static badge.
+@keyframes dialTickPulse {
+  0%   { transform: rotate(0deg); opacity: 0.85; }
+  50%  { transform: rotate(180deg); opacity: 1; }
+  100% { transform: rotate(360deg); opacity: 0.85; }
+}
+
+// ─── VOICE RECORDING BAR ────────────────────────────────────────
+@keyframes recordPulse {
+
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  50% {
+    transform: scale(1.25);
+    opacity: 0.55;
+  }
+}
+
+.chat-recording-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.06);
+  flex-shrink: 0;
+  animation: bubbleIn 0.2s ease both;
+
+  .chat-record-cancel {
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: $bg;
+    color: $text-mid;
+    font-size: 18px;
+    cursor: pointer;
+    transition: transform 0.15s ease, color 0.2s ease;
+
+    &:active {
+      transform: scale(0.85);
+      color: $brand;
+    }
+  }
+
+  .chat-record-indicator {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 6px;
+  }
+
+  .chat-record-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: $brand;
+    flex-shrink: 0;
+    animation: recordPulse 1.1s ease-in-out infinite;
+  }
+
+  .chat-record-time {
+    font-size: 14px;
+    font-weight: 700;
+    color: $text-dark;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chat-record-hint {
+    font-size: 13px;
+    color: $text-light;
+  }
+
+  .chat-record-stop {
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, $brand, $brand2);
+    color: #fff;
+    font-size: 18px;
+    cursor: pointer;
+    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    box-shadow: 0 4px 14px rgba(3, 54, 61, 0.35);
+
+    ion-icon {
+      transform: translateX(-1px);
+    }
+
+    &:active {
+      transform: scale(0.85) rotate(-8deg);
+    }
+  }
+}
+
+@keyframes sendSpin {
+  to {
+    transform: translateX(-1px) rotate(360deg);
+  }
+}
+
+// ─── ATTACHMENT PICKER SHEET ────────────────────────────────────
+// z-index sits above the admin split-view panel (10010) so it works
+// correctly both as a full-screen route and as the embedded chat pane.
+.picker-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0);
+  pointer-events: none;
+  transition: background 0.32s ease;
+  z-index: 10050;
+
+  &.visible {
+    background: rgba(0, 0, 0, 0.45);
+    pointer-events: all;
+  }
+}
+
+@keyframes psItemIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+// A small floating card anchored to the bottom-left, near the attachment
+// button - on every screen size, not just desktop.
+.picker-sheet {
+  position: fixed;
+  left: 10px;
+  right: auto;
+  bottom: 70px;
+  width: min(50vw, 220px);
+  background: #fff;
+  border-radius: 16px;
+  padding: 6px 8px 10px;
+  z-index: 10051;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(16px) scale(0.94);
+  transform-origin: bottom left;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease, visibility 0.25s;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+
+  &.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: all;
+    transform: translateY(0) scale(1);
+
+    .ps-item {
+      animation: psItemIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .ps-item:nth-of-type(1) {
+      animation-delay: 0.02s;
+    }
+
+    .ps-item:nth-of-type(2) {
+      animation-delay: 0.06s;
+    }
+
+    .ps-item:nth-of-type(3) {
+      animation-delay: 0.1s;
+    }
+
+    .ps-item:nth-of-type(4) {
+      animation-delay: 0.14s;
+    }
+  }
+}
+
+.ps-title {
+  font-size: 10px;
+  font-weight: 800;
+  color: #aaa;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  margin: 2px 0 4px;
+  text-align: center;
+}
+
+.ps-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 5px;
+  border: none;
+  background: transparent;
+  border-bottom: 1px solid #f5f5f5;
+  text-align: left;
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: $text-dark;
+  transition: background 0.18s, transform 0.15s ease;
+  border-radius: 10px;
+
+  &:last-of-type {
+    border-bottom: none;
+  }
+
+  &:active {
+    background: #fafafa;
+    transform: scale(0.985);
+  }
+}
+
+.ps-icon-wrap {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  ion-icon {
+    font-size: 13px;
+    color: #fff;
+  }
+}
+
+.cam-color {
+  background: linear-gradient(135deg, $brand, $brand2);
+}
+
+.vid-color {
+  background: linear-gradient(135deg, #4facfe, #00c2ff);
+}
+
+.gal-color {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+}
+
+.doc-color {
+  background: linear-gradient(135deg, #ffa751, #ffe259);
+}
+
+.loc-color {
+  background: linear-gradient(135deg, #11998e, #38ef7d);
+}
+
+.ps-item:active .ps-icon-wrap {
+  transform: scale(0.86) rotate(-8deg);
+}
+
+.ps-arrow {
+  font-size: 13px;
+  color: #ddd;
+  margin-left: auto;
+  transition: transform 0.18s ease;
+}
+
+.ps-item:active .ps-arrow {
+  transform: translateX(3px);
+}
+
+.ps-cancel {
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px;
+  border: none;
+  background: #f5f5f5;
+  border-radius: 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #555;
+  cursor: pointer;
+  transition: background 0.18s, transform 0.15s ease;
+
+  &:active {
+    background: #ececec;
+    transform: scale(0.98);
+  }
+}
+
+// ─── MESSAGE ACTION SHEET ───────────────────────────────────────
+.msg-action-sheet {
+  position: fixed;
+  left: 50%;
+  bottom: 70px;
+  width: min(70vw, 240px);
+  background: #fff;
+  border-radius: 16px;
+  padding: 6px 8px 10px;
+  z-index: 10051;
+  transform: translateX(-50%) translateY(16px) scale(0.94);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+  animation: maSheetIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes maSheetIn {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(16px) scale(0.94);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+
+@keyframes maSheetOut {
+  from {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateX(-50%) translateY(16px) scale(0.94);
+  }
+}
+
+.msg-action-sheet.closing {
+  animation: maSheetOut 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  pointer-events: none;
+}
+
+.mas-reactions {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 4px 4px 8px;
+  border-bottom: 1px solid #f5f5f5;
+  margin-bottom: 4px;
+}
+
+.mas-reaction-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  border: none;
+  background: transparent;
+  border-radius: 50%;
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.18s, transform 0.15s ease;
+
+  &:active {
+    transform: scale(0.85);
+  }
+
+  &.active {
+    background: rgba(3, 54, 61, 0.10);
+    transform: scale(1.1);
+  }
+}
+
+.mas-reaction-more {
+  font-size: 18px;
+  color: $text-mid;
+
+  ion-icon {
+    font-size: 18px;
+  }
+
+  &.active {
+    background: rgba(3, 54, 61, 0.10);
+    color: $brand;
+    transform: scale(1.1);
+  }
+}
+
+// Expanded grid of extra emoji shown when the "+" button is tapped.
+.mas-emoji-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 2px;
+  padding: 4px 4px 8px;
+  border-bottom: 1px solid #f5f5f5;
+  margin-bottom: 4px;
+  animation: popIn 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.mas-emoji-grid-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  border: none;
+  background: transparent;
+  border-radius: 10px;
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.18s, transform 0.15s ease;
+
+  &:active {
+    transform: scale(0.85);
+  }
+
+  &.active {
+    background: rgba(3, 54, 61, 0.10);
+    transform: scale(1.1);
+  }
+}
+
+.mas-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 8px;
+  border: none;
+  background: transparent;
+  border-bottom: 1px solid #f5f5f5;
+  text-align: left;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: $text-dark;
+  border-radius: 10px;
+  transition: background 0.18s, transform 0.15s ease;
+
+  ion-icon {
+    font-size: 17px;
+    color: $text-mid;
+  }
+
+  &:last-of-type {
+    border-bottom: none;
+  }
+
+  &:active {
+    background: #fafafa;
+    transform: scale(0.985);
+  }
+
+  &.danger {
+    color: #ef4444;
+
+    ion-icon {
+      color: #ef4444;
+    }
+  }
+}
+
+.mas-cancel {
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px;
+  border: none;
+  background: #f5f5f5;
+  border-radius: 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #555;
+  cursor: pointer;
+  transition: background 0.18s, transform 0.15s ease;
+
+  &:active {
+    background: #ececec;
+    transform: scale(0.98);
+  }
+}
+
+// ─── CONFIRM SHEET ──────────────────────────────────────────────
+.confirm-sheet {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: min(85vw, 320px);
+  background: #fff;
+  border-radius: 18px;
+  padding: 18px 16px 12px;
+  z-index: 10051;
+  transform: translate(-50%, -50%) scale(0.94);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+  animation: confirmSheetIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes confirmSheetIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.9);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes confirmSheetOut {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.9);
+  }
+}
+
+.confirm-sheet.closing,
+.contact-info-sheet.closing {
+  animation: confirmSheetOut 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  pointer-events: none;
+}
+
+.cs-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: $text-dark;
+  text-align: center;
+  margin: 0 0 4px;
+}
+
+.cs-message {
+  font-size: 12.5px;
+  color: $text-mid;
+  text-align: center;
+  margin: 0 0 12px;
+  line-height: 1.4;
+}
+
+.cs-action {
+  width: 100%;
+  padding: 10px;
+  margin-top: 6px;
+  border: none;
+  background: $bg;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: $text-dark;
+  cursor: pointer;
+  transition: background 0.18s, transform 0.15s ease;
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  &.danger {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+  }
+
+  &:last-of-type {
+    background: transparent;
+    color: $text-mid;
+  }
+}
+
+// ─── ANIMATED OPTION SHEET (disappearing timer / view-limit picker) ──────
+.option-sheet {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: min(86vw, 340px);
+  max-height: 80vh;
+  overflow-y: auto;
+  background: #fff;
+  border-radius: 22px;
+  padding: 24px 18px 16px;
+  z-index: 10051;
+  text-align: center;
+  transform: translate(-50%, -50%) scale(0.9);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+  animation: optionSheetIn 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+
+  &.closing {
+    animation: optionSheetOut 0.2s cubic-bezier(0.4, 0, 1, 1) both;
+    pointer-events: none;
+  }
+}
+
+@keyframes optionSheetIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.75);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes optionSheetOut {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.85);
+  }
+}
+
+.os-icon-wrap {
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, #feb692, $brand);
+  box-shadow: 0 6px 18px rgba(3, 54, 61, 0.35);
+  animation: osIconPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+
+  ion-icon {
+    font-size: 28px;
+    color: #fff;
+  }
+
+  .vl-dial {
+    color: #fff;
+  }
+}
+
+@keyframes osIconPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.5) rotate(-15deg);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(1.12) rotate(6deg);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.os-title {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 800;
+  color: $text-dark;
+}
+
+.os-message {
+  margin: 0 0 16px;
+  font-size: 12.5px;
+  color: $text-light;
+  line-height: 1.4;
+}
+
+.os-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.os-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border: none;
+  border-radius: 14px;
+  background: $bg;
+  cursor: pointer;
+  text-align: left;
+  opacity: 0;
+  animation: optionRowIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: background 0.2s ease, transform 0.12s ease;
+
+  &:active {
+    transform: scale(0.96);
+  }
+
+  .os-option-icon {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.05);
+    color: $text-mid;
+    font-size: 15px;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  .os-option-label {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 600;
+    color: $text-dark;
+  }
+
+  .os-option-check {
+    flex-shrink: 0;
+    font-size: 19px;
+    color: transparent;
+    transform: scale(0.6);
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease;
+  }
+
+  &.selected {
+    background: rgba(3, 54, 61, 0.1);
+
+    .os-option-icon {
+      background: $brand;
+      color: #fff;
+    }
+
+    .os-option-label {
+      color: $brand;
+    }
+
+    .os-option-check {
+      color: $brand;
+      transform: scale(1);
+    }
+  }
+
+  // Brief highlight the instant a row is tapped, before the sheet closes -
+  // wins over .selected's background via source order (both apply at once
+  // when picking the already-current option again).
+  &.picked {
+    background: rgba(3, 54, 61, 0.3);
+  }
+}
+
+@keyframes optionRowIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// ─── STARRED MESSAGES SHEET ─────────────────────────────────────
+.starred-sheet {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  width: min(100vw, 420px);
+  max-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 18px 18px 0 0;
+  padding: 14px 0;
+  z-index: 10051;
+  transform: translateX(-50%) translateY(0);
+  box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.18);
+  animation: starredSheetIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes starredSheetIn {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(24px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+@keyframes starredSheetOut {
+  from {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateX(-50%) translateY(24px);
+  }
+}
+
+.starred-sheet.closing {
+  animation: starredSheetOut 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  pointer-events: none;
+}
+
+.starred-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px 10px;
+  border-bottom: 1px solid #f5f5f5;
+
+  ion-icon {
+    font-size: 20px;
+    color: $text-mid;
+    cursor: pointer;
+  }
+}
+
+.starred-sheet-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: $text-dark;
+  margin: 0;
+}
+
+.starred-sheet-list {
+  overflow-y: auto;
+  padding: 4px 8px;
+}
+
+.starred-sheet-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: $text-light;
+  font-size: 13px;
+  padding: 32px 16px;
+
+  ion-icon {
+    font-size: 32px;
+    color: rgba(3, 54, 61, 0.25);
+  }
+}
+
+.starred-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 8px;
+  border: none;
+  background: transparent;
+  border-bottom: 1px solid #f5f5f5;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 10px;
+  transition: background 0.18s, transform 0.15s ease;
+
+  &:last-of-type {
+    border-bottom: none;
+  }
+
+  &:active {
+    background: #fafafa;
+    transform: scale(0.99);
+  }
+}
+
+.starred-item-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.starred-item-sender {
+  font-size: 12px;
+  font-weight: 700;
+  color: $brand;
+}
+
+.starred-item-text {
+  font-size: 13px;
+  color: $text-dark;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 220px;
+}
+
+.starred-item-time {
+  flex-shrink: 0;
+  font-size: 11px;
+  color: $text-light;
+}
+
+// ─── CONTACT INFO SHEET ─────────────────────────────────────────
+.contact-info-sheet {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: min(85vw, 320px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #fff;
+  border-radius: 18px;
+  padding: 28px 20px 18px;
+  z-index: 10051;
+  transform: translate(-50%, -50%) scale(0.94);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+  animation: confirmSheetIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.cis-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+
+  span {
+    color: #fff;
+    font-weight: 700;
+    font-size: 24px;
+    letter-spacing: 0.5px;
+  }
+}
+
+.cis-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+  font-weight: 800;
+  color: $text-dark;
+  margin: 0 0 4px;
+  text-align: center;
+}
+
+.cis-email {
+  font-size: 12.5px;
+  color: $text-mid;
+  margin: 0 0 4px;
+}
+
+.cis-status {
+  font-size: 12px;
+  color: $text-light;
+  margin: 0 0 16px;
+}
+
+.cis-close {
+  width: 100%;
+  padding: 10px;
+  border: none;
+  background: $bg;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: $text-dark;
+  cursor: pointer;
+  transition: background 0.18s, transform 0.15s ease;
+
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+// ─── REACTIONS SHEET ("who reacted") ────────────────────────────
+.reactions-sheet {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: min(85vw, 300px);
+  max-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 18px;
+  padding: 12px 0;
+  z-index: 10051;
+  transform: translate(-50%, -50%) scale(0.94);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+  animation: confirmSheetIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+
+  &.closing {
+    animation: confirmSheetOut 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    pointer-events: none;
+  }
+}
+
+.reactions-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px 10px;
+  border-bottom: 1px solid #f5f5f5;
+  margin-bottom: 4px;
+
+  ion-icon {
+    font-size: 20px;
+    color: $text-mid;
+    cursor: pointer;
+    transition: color 0.2s ease, transform 0.15s ease;
+
+    &:active {
+      transform: scale(0.85);
+    }
+  }
+}
+
+.reactions-sheet-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: $text-dark;
+  margin: 0;
+}
+
+.reactions-sheet-list {
+  overflow-y: auto;
+  padding: 4px 8px;
+}
+
+.reactions-sheet-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 8px;
+  border-radius: 10px;
+  transition: background 0.18s ease;
+  animation: nomItemIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  &:active {
+    background: #fafafa;
+  }
+
+  &.removable {
+    cursor: pointer;
+
+    &:active {
+      background: rgba(239, 68, 68, 0.08);
+
+      .reactions-sheet-emoji {
+        transform: scale(0.9);
+      }
+    }
+  }
+}
+
+.reactions-sheet-remove {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 700;
+  color: #ef4444;
+}
+
+.reactions-sheet-emoji {
+  font-size: 22px;
+  flex-shrink: 0;
+  animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.reactions-sheet-name {
+  flex: 1;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: $text-dark;
+}
+
+@media (min-width: 480px) {
+  .chat-bubble {
+    max-width: 65%;
+  }
+}
+
+@media (min-width: 768px) {
+  .chat-main:not(.embedded) {
+    max-width: 720px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .chat-bubble {
+    max-width: 55%;
+  }
+}
+
+// ─── DESKTOP HOVER STATES ───────────────────────────────────────
+// Pointer-fine devices (mouse/trackpad) get subtle hover feedback as well
+// as the existing :active press feedback used everywhere above for touch.
+@media (hover: hover) and (pointer: fine) {
+  .nav-icon:not(.disabled):hover {
+    color: $brand;
+    transform: scale(1.12);
+  }
+
+  .chat-scroll-fab:hover {
+    transform: scale(1.08);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+  }
+
+  .chat-bubble-row:not(.selection-mode) .chat-bubble:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  }
+
+  .chat-bubble-row:not(.selection-mode) .chat-bubble-media:hover {
+    transform: scale(1.04);
+    filter: brightness(1.04);
+  }
+
+  .chat-bubble-row.selection-mode:hover {
+    background: rgba(0, 0, 0, 0.025);
+  }
+
+  .chat-bubble-doc:hover {
+    background: rgba(0, 0, 0, 0.04);
+  }
+
+  .chat-bubble.mine .chat-bubble-doc:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  .chat-attach-btn:hover,
+  .chat-mic-btn:hover {
+    color: $brand;
+    transform: scale(1.1);
+  }
+
+  .chat-viewlimit-btn:not(:disabled):hover {
+    color: $brand;
+    transform: scale(1.1);
+  }
+
+  .chat-send-btn:hover:not(:disabled) {
+    transform: scale(1.08);
+    box-shadow: 0 6px 18px rgba(3, 54, 61, 0.45);
+  }
+
+  .chat-record-cancel:hover {
+    color: $brand;
+    transform: scale(1.08);
+  }
+
+  .chat-record-stop:hover {
+    transform: scale(1.08);
+    box-shadow: 0 6px 18px rgba(3, 54, 61, 0.45);
+  }
+
+  .chat-media-preview-remove:hover {
+    transform: scale(1.12);
+    background: rgba(0, 0, 0, 0.7);
+  }
+
+  .nom-item:hover {
+    background: #f5f5f5;
+  }
+
+  .ps-item:hover,
+  .mas-item:hover,
+  .starred-item:hover,
+  .reactions-sheet-item:hover {
+    background: #fafafa;
+  }
+
+  .reactions-sheet-item.removable:hover {
+    background: rgba(239, 68, 68, 0.08);
+  }
+
+  .ps-cancel:hover,
+  .mas-cancel:hover,
+  .cis-close:hover {
+    background: #ececec;
+  }
+
+  .cs-action:hover {
+    background: #ececee;
+
+    &.danger {
+      background: rgba(239, 68, 68, 0.18);
+    }
+
+    &:last-of-type {
+      background: rgba(0, 0, 0, 0.04);
+    }
+  }
+
+  .starred-sheet-header ion-icon:hover,
+  .cis-close:hover {
+    color: $brand;
+  }
+
+  .os-option:not(.selected):hover {
+    background: #ececee;
+  }
+}
+
+// ─── VIEW-ONCE FULL-SCREEN VIEWER ───────────────────────────────
+// Sits above every other sheet (those top out around z-index 10053).
+.viewonce-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10060;
+  background: rgba(0, 0, 0, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: bubbleIn 0.2s ease both;
+}
+
+.viewonce-close {
+  position: absolute;
+  top: calc(16px + env(safe-area-inset-top));
+  right: 16px;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+
+  &:active {
+    transform: scale(0.88);
+  }
+}
+
+.viewonce-content {
+  max-width: 92vw;
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+
+  img,
+  video {
+    max-width: 92vw;
+    max-height: 70vh;
+    object-fit: contain;
+    border-radius: 8px;
+  }
+
+  .chat-bubble-doc {
+    background: rgba(255, 255, 255, 0.08);
+    min-width: 240px;
+  }
+
+  .chat-bubble-doc-name,
+  .chat-bubble-doc-size,
+  .chat-bubble-doc-download {
+    color: #fff;
+  }
+}
+
+.viewonce-caption {
+  margin: 0;
+  max-width: 80vw;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 14.5px;
+}
+
+.viewonce-text {
+  margin: 0;
+  max-width: 80vw;
+  text-align: center;
+  color: #fff;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.viewonce-audio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  color: #fff;
+
+  ion-icon {
+    font-size: 48px;
+  }
+
+  audio {
+    width: min(80vw, 320px);
+  }
+}

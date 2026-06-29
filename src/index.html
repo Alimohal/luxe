@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>LUXE</title>
+
+  <base href="/" />
+
+  <meta name="color-scheme" content="light dark" />
+  <meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="msapplication-tap-highlight" content="no" />
+
+  <link rel="icon" type="image/jpeg" href="assets/icon/icon.jpeg" />
+  <link rel="apple-touch-icon" href="assets/icon/icon.jpeg" />
+
+  <!-- Leaflet for the track-order map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- add to homescreen for ios -->
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+
+  <!-- OneSignal — preconnect so DNS + TLS is ready before script downloads -->
+  <link rel="preconnect" href="https://cdn.onesignal.com" />
+  <link rel="dns-prefetch" href="https://cdn.onesignal.com" />
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script>
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    window.OneSignalDeferred.push(function(OneSignal) {
+      try {
+        OneSignal.init({
+          appId: '9598fc2f-53bf-47d7-8157-f1daeb24cf63',
+          serviceWorkerParam: { scope: '/' },
+          welcomeNotification: { disable: true },
+          notifyButton: { enable: false },
+          promptOptions: {
+            slidedown: {
+              prompts: [{
+                type: 'push',
+                autoPrompt: true,
+                delay: { pageViews: 1, timeDelay: 3 },
+                text: {
+                  actionMessage: 'LUXE would like to send you push notifications for order updates & exclusive offers.',
+                  acceptButton: 'Allow',
+                  cancelButton: 'Later'
+                }
+              }]
+            }
+          }
+        });
+      } catch (e) { /* domain mismatch in dev — safe to ignore */ }
+    });
+  </script>
+</head>
+
+<body>
+  <app-root></app-root>
+</body>
+
+</html>

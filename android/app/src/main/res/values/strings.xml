@@ -1,0 +1,11 @@
+﻿<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">LUXE</string>
+    <string name="title_activity_main">LUXE</string>
+    <string name="package_name">io.ionic.starter</string>
+    <string name="custom_url_scheme">io.ionic.starter</string>
+    <string name="facebook_app_id">2573281749740842</string>
+    <string name="fb_login_protocol_scheme">fb2573281749740842</string>
+    <string name="facebook_client_token">cb222e74663fab77aa8ff81badc1cd66</string>
+</resources>
+

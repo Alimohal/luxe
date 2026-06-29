@@ -1,0 +1,25 @@
+<ion-content fullscreen></ion-content>
+
+<div class="footer" [style.--active]="activeIndex">
+  <!-- Moving Indicator -->
+  <div class="indicator">
+    <div class="ftrimg">
+      <!-- ✅ add class here (inside indicator) -->
+      <div class="indicator-circle" [class.active]="ringOn">
+        <ion-icon [name]="activeIcon"></ion-icon>
+      </div>
+
+      <div class="indicator-label">{{ activeLabel }}</div>
+      
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  @for (item of items; track item; let i = $index) {
+  <div class="footer-item" [class.active]="isActive(i)"
+    (click)="setActive(i)">
+    <ion-icon [name]="item.icon"></ion-icon>
+    <span class="tab-label">{{ item.label }}</span>
+  </div>
+  }
+</div>

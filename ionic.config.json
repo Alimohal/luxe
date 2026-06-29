@@ -1,0 +1,11 @@
+{
+  "name": "LUXE",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone",
+  "flags": {
+    "confirm-on-broken-ionic-cli-dep": true
+  },
+  "defaultPort": 8100
+}

@@ -1,0 +1,281 @@
+<ion-content (ionScroll)="onScroll($event)" scrollEvents="true">
+  <div class="main">
+  <!-- NAVBAR -->
+  <div class="navbar" [class.scrolled]="isScrolled">
+    <ion-icon name="menu-outline" class="nav-icon left" (click)="openMenu()"></ion-icon>
+    <div class="nav-center">
+      <ion-icon name="bag-handle" class="bag-icon"></ion-icon>
+      <span class="logo">LUXE</span>
+    </div>
+    <div class="nav-actions">
+      <div class="nab" (click)="navigate('/favt')">
+        <ion-icon name="heart-outline"></ion-icon>
+        @if (data.favtCount() > 0) { <span class="nab-dot">{{ data.favtCount() }}</span> }
+      </div>
+      <div class="nab" (click)="navigate('/cart')">
+        <ion-icon name="cart-outline"></ion-icon>
+        @if (data.cartCount() > 0) { <span class="nab-dot">{{ data.cartCount() }}</span> }
+      </div>
+    </div>
+  </div>
+
+
+
+    <!-- WELCOME BAR -->
+    <div class="welcome-bar">
+      <div class="wb-text">
+        <p class="wb-hi">{{ greeting }},</p>
+        <p class="wb-name">{{ data.userName }} ✨</p>
+      </div>
+      <div class="wb-avatar" (click)="navigate('/profile')">
+        <img [src]="data.userPhoto || 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&h=80&fit=crop&auto=format'" alt="User" />
+        <span class="wb-dot"></span>
+      </div>
+    </div>
+
+    <!-- HERO SWIPER -->
+    <swiper-container class="card-swiper" space-between="16" slides-per-view="1"
+      loop="true"
+      autoplay='{"delay":3500,"disableOnInteraction":false}'
+      pagination='{"clickable":true}'
+      breakpoints='{"640":{"slidesPerView":1},"900":{"slidesPerView":2},"1200":{"slidesPerView":3}}'>
+
+      <swiper-slide>
+        <div class="card card1" (click)="goToExplore()">
+          <div class="card-overlay"></div>
+          <div class="arrival">
+            <ion-icon name="sparkles-outline"></ion-icon>
+            <span>NEW ARRIVAL</span>
+          </div>
+          <div class="card-cta">Shop Now →</div>
+        </div>
+      </swiper-slide>
+
+      <swiper-slide>
+        <div class="card card2" (click)="goToExplore()">
+          <div class="card-overlay"></div>
+          <div class="arrival">
+            <ion-icon name="sparkles-outline"></ion-icon>
+            <span>50% OFF</span>
+          </div>
+          <div class="card-cta">Grab Deal →</div>
+        </div>
+      </swiper-slide>
+
+      <swiper-slide>
+        <div class="card card3" (click)="goToExplore()">
+          <div class="card-overlay"></div>
+          <div class="arrival">
+            <ion-icon name="sparkles-outline"></ion-icon>
+            <span>LIMITED STOCK</span>
+          </div>
+          <div class="card-cta">View All →</div>
+        </div>
+      </swiper-slide>
+
+    </swiper-container>
+
+    <!-- FLASH SALE STRIP -->
+    <div class="flash-strip" (click)="goToExplore()">
+      <div class="fs-left">
+        <ion-icon name="flash-outline" class="fs-icon"></ion-icon>
+        <span class="fs-label">Flash Sale</span>
+      </div>
+      <div class="fs-cd">
+        <span class="cd-block">{{ cdH }}</span>
+        <span class="cd-sep">:</span>
+        <span class="cd-block">{{ cdM }}</span>
+        <span class="cd-sep">:</span>
+        <span class="cd-block">{{ cdS }}</span>
+      </div>
+      <span class="fs-cta">Shop →</span>
+    </div>
+
+    <!-- QUICK ACTION CHIPS -->
+    <div class="quick-chips">
+      <button class="qc" (click)="goToCategory(9)">
+        <ion-icon name="flash-outline"></ion-icon> Hot Deals
+      </button>
+      <button class="qc" (click)="goToCategory(10)">
+        <ion-icon name="sparkles-outline"></ion-icon> New In
+      </button>
+      <button class="qc" (click)="navigate('/favt')">
+        <ion-icon name="heart-outline"></ion-icon> Favourites
+      </button>
+      <button class="qc" (click)="goToCategory(7)">
+        <ion-icon name="diamond-outline"></ion-icon> Luxury
+      </button>
+    </div>
+
+    <!-- CATEGORIES -->
+    <div class="catogries">
+
+      <div class="section-header">
+        <div class="name">Featured Categories</div>
+        <span class="see-all" (click)="goToExplore()">See All →</span>
+      </div>
+
+      <swiper-container class="cat-swiper" space-between="14" slides-per-view="2"
+        breakpoints='{"480":{"slidesPerView":2,"spaceBetween":14},"640":{"slidesPerView":3,"spaceBetween":16},"900":{"slidesPerView":4,"spaceBetween":16},"1100":{"slidesPerView":5,"spaceBetween":16},"1400":{"slidesPerView":6,"spaceBetween":16}}'>
+
+        <!-- Men -->
+        <swiper-slide>
+          <div class="cat-slide-wrap" style="width:100%">
+            <div class="cat-card cat-0" (click)="goToCategory(2)">
+              <div class="cat-img-wrap">
+                <img src="https://images.pexels.com/photos/16069735/pexels-photo-16069735.jpeg?auto=compress&cs=tinysrgb&w=400&h=300&fit=crop" alt="Men" />
+                <span class="cat-count">86 items</span>
+              </div>
+              <div class="cat-info">
+                <div class="cat-name">Men</div>
+                <div class="cat-desc">Shirts, jackets & more</div>
+                <div class="cat-cta">
+                  <ion-icon name="arrow-forward-outline"></ion-icon>
+                  <span>Shop Men</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </swiper-slide>
+
+        <!-- Women -->
+        <swiper-slide>
+          <div class="cat-slide-wrap" style="width:100%">
+            <div class="cat-card cat-1" (click)="goToCategory(3)">
+              <div class="cat-img-wrap">
+                <img src="https://images.pexels.com/photos/11189018/pexels-photo-11189018.jpeg?auto=compress&cs=tinysrgb&w=400&h=300&fit=crop" alt="Women" />
+                <span class="cat-count">104 items</span>
+              </div>
+              <div class="cat-info">
+                <div class="cat-name">Women</div>
+                <div class="cat-desc">Dresses, tops & skirts</div>
+                <div class="cat-cta">
+                  <ion-icon name="arrow-forward-outline"></ion-icon>
+                  <span>Shop Women</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </swiper-slide>
+
+        <!-- Shoes -->
+        <swiper-slide>
+          <div class="cat-slide-wrap" style="width:100%">
+            <div class="cat-card cat-2" (click)="goToCategory(4)">
+              <div class="cat-img-wrap">
+                <img src="https://images.pexels.com/photos/30547634/pexels-photo-30547634.jpeg?auto=compress&cs=tinysrgb&w=400&h=300&fit=crop" alt="Shoes" />
+                <span class="cat-count">58 items</span>
+              </div>
+              <div class="cat-info">
+                <div class="cat-name">Shoes</div>
+                <div class="cat-desc">Sneakers, boots & sandals</div>
+                <div class="cat-cta">
+                  <ion-icon name="arrow-forward-outline"></ion-icon>
+                  <span>Shop Shoes</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </swiper-slide>
+
+        <!-- Bags -->
+        <swiper-slide>
+          <div class="cat-slide-wrap" style="width:100%">
+            <div class="cat-card cat-3" (click)="goToCategory(5)">
+              <div class="cat-img-wrap">
+                <img src="https://images.pexels.com/photos/35666033/pexels-photo-35666033.jpeg?auto=compress&cs=tinysrgb&w=400&h=300&fit=crop" alt="Bags" />
+                <span class="cat-count">42 items</span>
+              </div>
+              <div class="cat-info">
+                <div class="cat-name">Bags</div>
+                <div class="cat-desc">Backpacks, totes & clutches</div>
+                <div class="cat-cta">
+                  <ion-icon name="arrow-forward-outline"></ion-icon>
+                  <span>Shop Bags</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </swiper-slide>
+
+        <!-- Accessories -->
+        <swiper-slide>
+          <div class="cat-slide-wrap" style="width:100%">
+            <div class="cat-card cat-4" (click)="goToCategory(6)">
+              <div class="cat-img-wrap">
+                <img src="https://images.pexels.com/photos/10658200/pexels-photo-10658200.jpeg?auto=compress&cs=tinysrgb&w=400&h=300&fit=crop" alt="Accessories" />
+                <span class="cat-count">37 items</span>
+              </div>
+              <div class="cat-info">
+                <div class="cat-name">Accessories</div>
+                <div class="cat-desc">Watches, belts & rings</div>
+                <div class="cat-cta">
+                  <ion-icon name="arrow-forward-outline"></ion-icon>
+                  <span>Shop Now</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </swiper-slide>
+
+        <!-- Luxury -->
+        <swiper-slide>
+          <div class="cat-slide-wrap" style="width:100%">
+            <div class="cat-card cat-5" (click)="goToCategory(7)">
+              <div class="cat-img-wrap">
+                <img src="https://images.pexels.com/photos/5788141/pexels-photo-5788141.jpeg?auto=compress&cs=tinysrgb&w=400&h=300&fit=crop" alt="Luxury" />
+                <span class="cat-count">19 items</span>
+              </div>
+              <div class="cat-info">
+                <div class="cat-name">Luxury</div>
+                <div class="cat-desc">Premium & limited edition</div>
+                <div class="cat-cta">
+                  <ion-icon name="arrow-forward-outline"></ion-icon>
+                  <span>Shop Luxury</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </swiper-slide>
+
+      </swiper-container>
+
+    </div>
+
+  </div>
+
+</ion-content>
+
+<!-- SIDE MENU BACKDROP -->
+<div class="side-backdrop" [class.visible]="menuOpen" (click)="closeMenu()"></div>
+<!-- SIDE DRAWER -->
+<div class="side-drawer" [class.open]="menuOpen">
+  <div class="sd-head">
+    <img class="sd-avatar" [src]="data.userPhoto || 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&h=80&fit=crop&auto=format'" alt="User" />
+    <div class="sd-user">
+      <p class="sd-name">{{ data.userName }}</p>
+      <span class="sd-tier"><ion-icon name="diamond-outline"></ion-icon> {{ data.membershipTier }} Member</span>
+    </div>
+    <button class="sd-close" (click)="closeMenu()"><ion-icon name="close-outline"></ion-icon></button>
+  </div>
+  <div class="sd-nav">
+    <div class="sd-item active" (click)="closeMenu()"><ion-icon name="home"></ion-icon><span>Home</span></div>
+    <div class="sd-item" (click)="closeMenu(); navigate('/explore1')"><ion-icon name="compass"></ion-icon><span>Explore</span></div>
+    <div class="sd-item" (click)="closeMenu(); navigate('/favt')"><ion-icon name="heart"></ion-icon><span>Favourites</span></div>
+    <div class="sd-item" (click)="closeMenu(); navigate('/cart')"><ion-icon name="cart"></ion-icon><span>My Cart</span></div>
+    <div class="sd-item" (click)="closeMenu(); navigate('/profile')"><ion-icon name="person"></ion-icon><span>Profile</span></div>
+  </div>
+  <div class="sd-divider"></div>
+  <div class="sd-nav">
+    <div class="sd-item" (click)="closeMenu(); navigate('/order-status')"><ion-icon name="bag-handle"></ion-icon><span>My Orders</span></div>
+    <div class="sd-item" (click)="closeMenu(); navigate(null)"><ion-icon name="help-circle-outline"></ion-icon><span>Help & Support</span></div>
+  </div>
+  <div class="sd-divider"></div>
+  <div class="sd-nav">
+    <div class="sd-item danger" (click)="closeMenu(); navigate('/sign-in')"><ion-icon name="log-out-outline"></ion-icon><span>Sign Out</span></div>
+  </div>
+  <div class="sd-footer"><p class="sd-version">LUXE v2.0 · Premium Fashion</p></div>
+</div>
+
+<!-- FOOTER NAV -->
+<app-navbar></app-navbar>

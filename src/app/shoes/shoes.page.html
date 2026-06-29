@@ -1,0 +1,211 @@
+<!-- ENTRY ALERT — outside ion-content so it blocks all interaction behind it -->
+<div class="entry-overlay" *ngIf="showAlert">
+  <div class="entry-card">
+    <div class="entry-icon">
+      <ion-icon name="sparkles-outline"></ion-icon>
+    </div>
+    <h2 class="entry-title">Welcome to LUXE</h2>
+    <p class="entry-msg">Browse the images, pick your size and color, then add to cart or buy now when you're ready.</p>
+    <button class="entry-ok" (click)="dismissAlert()">OK</button>
+  </div>
+</div>
+
+<ion-content [fullscreen]="true" [scrollY]="!showAlert">
+
+  <ion-grid class="main">
+    <ion-row>
+
+      <!-- LEFT SIDE -->
+      <ion-col size="12" size-md="6">
+
+        <div class="swiper-wrapper-box">
+
+          <swiper-container slides-per-view="1" pagination="true" class="mySwiper">
+
+            <swiper-slide>
+              <div class="shoe">
+                <div class="header">
+                  <button class="btn-back" [class.pressing]="backPressing" (click)="onBack()" aria-label="Go back">
+                    <ion-icon name="arrow-back-outline"></ion-icon>
+                    <span class="back-ripple"></span>
+                  </button>
+                  <button class="btn-fav" [class.active]="favs[0]" [class.popping]="favPopping[0]" (click)="onFav(0)" aria-label="Favourite">
+                    <ion-icon [name]="favs[0] ? 'heart' : 'heart-outline'"></ion-icon>
+                    <span class="fav-ring r1"></span>
+                    <span class="fav-ring r2"></span>
+                  </button>
+                </div>
+                <div class="nike-bg">{{ displayBrand }}</div>
+                <img [src]="displayImages[0]" class="shoe-img"/>
+              </div>
+            </swiper-slide>
+
+            <swiper-slide>
+              <div class="shoe">
+                <div class="header">
+                  <button class="btn-back" [class.pressing]="backPressing" (click)="onBack()" aria-label="Go back">
+                    <ion-icon name="arrow-back-outline"></ion-icon>
+                    <span class="back-ripple"></span>
+                  </button>
+                  <button class="btn-fav" [class.active]="favs[1]" [class.popping]="favPopping[1]" (click)="onFav(1)" aria-label="Favourite">
+                    <ion-icon [name]="favs[1] ? 'heart' : 'heart-outline'"></ion-icon>
+                    <span class="fav-ring r1"></span>
+                    <span class="fav-ring r2"></span>
+                  </button>
+                </div>
+                <div class="nike-bg">{{ displayBrand }}</div>
+                <img [src]="displayImages[1]" class="shoe-img"/>
+              </div>
+            </swiper-slide>
+
+            <swiper-slide>
+              <div class="shoe">
+                <div class="header">
+                  <button class="btn-back" [class.pressing]="backPressing" (click)="onBack()" aria-label="Go back">
+                    <ion-icon name="arrow-back-outline"></ion-icon>
+                    <span class="back-ripple"></span>
+                  </button>
+                  <button class="btn-fav" [class.active]="favs[2]" [class.popping]="favPopping[2]" (click)="onFav(2)" aria-label="Favourite">
+                    <ion-icon [name]="favs[2] ? 'heart' : 'heart-outline'"></ion-icon>
+                    <span class="fav-ring r1"></span>
+                    <span class="fav-ring r2"></span>
+                  </button>
+                </div>
+                <div class="nike-bg">{{ displayBrand }}</div>
+                <img [src]="displayImages[2]" class="shoe-img"/>
+              </div>
+            </swiper-slide>
+
+          </swiper-container>
+
+          <!-- NAV -->
+          <div class="custom-nav">
+            <div class="prev-btn" (click)="prev()">←</div>
+            <div class="next-btn" (click)="next()">→</div>
+          </div>
+
+        </div>
+
+      </ion-col>
+
+      <!-- RIGHT SIDE -->
+      <ion-col size="12" size-md="6" class="up">
+
+        <div class="detail-section">
+
+          <!-- PRODUCT HEADER -->
+          <div class="product-header">
+            <div class="ph-top">
+              <span class="ph-brand">{{ displayBrand }}</span>
+              <div class="ph-rating">
+                <div class="stars-wrap">
+                  <ion-icon name="star" class="star-i"
+                    *ngFor="let s of starsArr; let i = index"
+                    [style.animation-delay]="(i * 0.08) + 's'">
+                  </ion-icon>
+                </div>
+                <span class="reviews">({{ displayReviews }})</span>
+              </div>
+            </div>
+            <div class="ph-bottom">
+              <div class="product-title">{{ displayName }}</div>
+              <div class="price-row">
+                <span class="new-price">${{ displayPrice.toFixed(2) }}</span>
+                <span class="old-price" *ngIf="displayOldPrice">${{ displayOldPrice!.toFixed(2) }}</span>
+                <span class="discount" *ngIf="displayOldPrice">{{ displayDiscount }}% OFF</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- COLOR -->
+          <div class="color-section">
+            <div class="color-title">Select Color</div>
+            <div class="color-options">
+              <div
+                *ngFor="let c of detail.colors"
+                class="color-circle"
+                [style.background]="c"
+                [class.active]="selectedColor === c"
+                (click)="selectedColor = c">
+              </div>
+            </div>
+          </div>
+
+          <!-- SIZE -->
+          <div class="size-section">
+            <div class="size-row">
+              <span class="size-title">Size</span>
+              <span class="size-guide">Size guide</span>
+            </div>
+            <div class="size-options">
+              <div
+                *ngFor="let s of detail.sizes"
+                class="size-btn"
+                [class.active]="selectedSize === s"
+                (click)="selectedSize = s">
+                {{ s }}
+              </div>
+            </div>
+          </div>
+
+          <!-- DESCRIPTION -->
+          <div class="desc-section">
+            <div class="desc-header" (click)="toggleDesc()">
+              <span class="desc-title">Product Description</span>
+              <div class="desc-header-actions">
+                <button class="copy-btn" [class.copied]="textCopied"
+                  (click)="copyDesc(); $event.stopPropagation()" title="Copy description">
+                  <ion-icon [name]="textCopied ? 'checkmark-circle-outline' : 'copy-outline'"></ion-icon>
+                </button>
+                <div class="desc-chevron" [class.open]="descExpanded">
+                  <ion-icon name="chevron-down-outline"></ion-icon>
+                </div>
+              </div>
+            </div>
+            <div class="desc-body" [class.expanded]="descExpanded">
+              <p class="desc-text">{{ detail.description }}</p>
+              <div class="desc-features">
+                <span class="desc-feat-chip"
+                  *ngFor="let f of descFeatures; let i = index"
+                  [style.animation-delay]="(i * 0.09) + 's'">
+                  <ion-icon [name]="f.icon"></ion-icon>{{ f.label }}
+                </span>
+              </div>
+              <div class="desc-fade" [class.hidden]="descExpanded"></div>
+            </div>
+          </div>
+
+          <!-- BUTTONS -->
+          <div class="btn-row">
+            <div class="add-to-cart" [class.cart-added]="cartAdded" [class.cart-animating]="cartAnimating" (click)="onAddToCart($event)">
+              <ion-icon [name]="cartAdded ? 'checkmark-outline' : 'cart-outline'" class="atc-icon"></ion-icon>
+              <span class="atc-label">{{ cartAdded ? 'Added!' : 'Add to Cart' }}</span>
+              <div class="shine-clip"><span class="btn-shine"></span></div>
+            </div>
+            <div class="buy-now" (click)="onBuyNow()">
+              <span>Buy Now</span>
+              <ion-icon name="arrow-forward-outline" class="buy-arrow"></ion-icon>
+            </div>
+          </div>
+
+          <!-- REVIEW -->
+          <div class="review-box" #reviewBox>
+            <div class="review-header" (click)="toggleReview()">
+              <span>Add Review</span>
+              <span>{{ reviewOpen ? '✕' : '+' }}</span>
+            </div>
+            <div class="review-content" [class.open]="reviewOpen">
+              <textarea placeholder="Write your review..." [(ngModel)]="reviewText"></textarea>
+              <div class="submit-review" [class.btn-disabled]="!reviewText.trim()">Submit</div>
+            </div>
+          </div>
+
+        </div>
+
+      </ion-col>
+
+    </ion-row>
+  </ion-grid>
+
+
+</ion-content>

@@ -1,0 +1,617 @@
+<div class="chat-main" [class.embedded]="embedded" [class.just-loaded]="justLoaded" [class.nav-scrolled]="isScrolled">
+
+  <!-- NAVBAR -->
+  @if (selectionMode) {
+    <div class="chat-navbar chat-selection-row">
+      <ion-icon name="close-outline" class="nav-icon" (click)="cancelSelection()"></ion-icon>
+      <span class="chat-selection-count">{{ selectedCount }} selected</span>
+      <ion-icon name="star-outline" class="nav-icon" [class.disabled]="!selectedCount" (click)="bulkStar()"></ion-icon>
+      <ion-icon name="trash-outline" class="nav-icon" [class.disabled]="!selectedCount" (click)="bulkDelete()"></ion-icon>
+    </div>
+  } @else if (!searchOpen) {
+    <div class="chat-navbar">
+      <ion-icon name="arrow-back-outline" class="nav-icon" (click)="back.emit()"></ion-icon>
+      <div class="nav-user">
+        <div class="nav-avatar" [ngStyle]="otherAvatarStyle">
+          <span class="nav-avatar-initials">{{ otherInitials }}</span>
+          <span class="nav-status-dot" [class.online]="isOtherOnline"></span>
+        </div>
+        <div class="nav-user-info">
+          <span class="nav-user-name">
+            {{ otherName }}
+            @if (isSupportChat) {
+              <ion-icon name="headset-outline" class="nav-support-badge" title="Store support"></ion-icon>
+            }
+          </span>
+          <span class="nav-user-status">
+            @if (otherTyping) {
+              <span class="typing-status">
+                typing
+                <span class="typing-dots"><span></span><span></span><span></span></span>
+              </span>
+            } @else {
+              {{ isOtherOnline ? 'Online' : 'Offline' }}
+            }
+          </span>
+        </div>
+      </div>
+      <ion-icon name="call-outline" class="nav-icon" (click)="startVoiceCall()"></ion-icon>
+      <ion-icon name="videocam-outline" class="nav-icon" (click)="startVideoCall()"></ion-icon>
+      <ion-icon name="ellipsis-vertical-outline" class="nav-icon nav-overflow-icon" (click)="openOverflowMenu()"></ion-icon>
+    </div>
+  } @else {
+    <div class="chat-navbar chat-search-row">
+      <ion-icon name="arrow-back-outline" class="nav-icon" (click)="closeSearch()"></ion-icon>
+      <input #searchInputEl class="chat-search-input" type="text" placeholder="Search messages…"
+        [(ngModel)]="searchQuery" (ngModelChange)="onSearchInput()" (keyup.enter)="nextMatch()" />
+      @if (searchQuery.trim()) {
+        <span class="chat-search-count">{{ searchMatches.length ? (currentMatchIndex + 1) + '/' + searchMatches.length : '0/0' }}</span>
+        <ion-icon name="chevron-up-outline" class="nav-icon chat-search-nav" [class.disabled]="!searchMatches.length" (click)="prevMatch()"></ion-icon>
+        <ion-icon name="chevron-down-outline" class="nav-icon chat-search-nav" [class.disabled]="!searchMatches.length" (click)="nextMatch()"></ion-icon>
+      }
+      <ion-icon name="close-outline" class="nav-icon" (click)="closeSearch()"></ion-icon>
+    </div>
+  }
+
+  <!-- OVERFLOW MENU -->
+  <div class="overflow-backdrop" [class.visible]="overflowMenuOpen" (click)="closeOverflowMenu()"></div>
+  <div class="nav-overflow-menu" [class.open]="overflowMenuOpen">
+    <button class="nom-item" (click)="overflowSearch()">
+      <ion-icon name="search-outline"></ion-icon><span>Search</span>
+    </button>
+    <button class="nom-item" (click)="overflowSelect()">
+      <ion-icon name="checkmark-circle"></ion-icon><span>Select Messages</span>
+    </button>
+    <button class="nom-item" (click)="openStarredSheet()">
+      <ion-icon name="star-outline"></ion-icon><span>Starred Messages</span>
+    </button>
+    <button class="nom-item" (click)="openContactInfo()">
+      <ion-icon name="information-circle-outline"></ion-icon><span>Contact Info</span>
+    </button>
+    <button class="nom-item" (click)="openDisappearingSheet()">
+      <ion-icon name="timer-outline"></ion-icon><span>Disappearing Messages</span>
+    </button>
+    <div class="nom-divider"></div>
+    <button class="nom-item" (click)="clearChat()">
+      <ion-icon name="trash-outline"></ion-icon><span>Clear Chat</span>
+    </button>
+    <button class="nom-item danger" (click)="deleteChat()">
+      <ion-icon name="ban-outline"></ion-icon><span>Delete Chat</span>
+    </button>
+  </div>
+
+  @if (error) {
+    <div class="chat-error-msg">
+      <ion-icon name="alert-circle-outline"></ion-icon>
+      <span>{{ error }}</span>
+    </div>
+  }
+
+  <!-- MESSAGES -->
+  <div class="chat-messages" #scrollEl (scroll)="onScroll()">
+    @if (!messages.length) {
+      <div class="chat-empty">
+        <ion-icon name="chatbubble-outline"></ion-icon>
+        <span>Say hello to {{ otherName }} 👋</span>
+      </div>
+    } @else {
+      @for (m of messages; track m.id; let i = $index) {
+        @if (isNewDay(i)) {
+          <div class="chat-date-sep"><span>{{ dateLabel(m) }}</span></div>
+        }
+        <div class="chat-bubble-row" [class.mine]="isMine(m)" [attr.data-msg-index]="i" [class.search-current]="isCurrentMatch(i)" [class.selection-mode]="selectionMode" [class.selected]="isSelected(m)" [class.has-reactions]="reactionGroups(m).length > 0"
+          (click)="onBubbleClick(m)"
+          (dblclick)="onBubbleDoubleClick(m, $event)"
+          (contextmenu)="onBubbleContextMenu($event, m)"
+          (touchstart)="onBubbleTouchStart(m)" (touchend)="onBubbleTouchEnd()" (touchmove)="onBubbleTouchMove()">
+
+          @if (selectionMode && !m.deletedForEveryone) {
+            <ion-icon class="chat-select-check" [class.checked]="isSelected(m)" [name]="isSelected(m) ? 'checkmark-circle' : 'ellipse-outline'"></ion-icon>
+          }
+
+          @if (m.callLog) {
+            <div class="chat-bubble call-log" [class.mine]="isMine(m)" [class.missed]="isMissedCall(m)">
+              @if (heartPopId === m.id) {
+                <span class="chat-bubble-heart-pop">❤️</span>
+              }
+              <div class="call-log-icon" [class.missed]="isMissedCall(m)">
+                <ion-icon [name]="callLogIcon(m)"></ion-icon>
+              </div>
+              <div class="call-log-info">
+                <span class="call-log-label">{{ callLogLabel(m) }}</span>
+                @if (callLogDuration(m)) {
+                  <span class="call-log-duration">{{ callLogDuration(m) }}</span>
+                }
+              </div>
+              <span class="chat-bubble-time call-log-time">
+                {{ timeLabel(m) }}
+                @if (isMine(m)) {
+                  <ion-icon class="chat-bubble-tick" [class.read]="m.read" [name]="tickIcon(m)"></ion-icon>
+                }
+              </span>
+              @if (reactionGroups(m).length) {
+                <div class="chat-bubble-reactions" (click)="openReactionsSheet(m, $event)" (dblclick)="$event.stopPropagation()">
+                  @for (r of reactionGroups(m); track r.emoji) {
+                    <span class="reaction-badge">{{ r.emoji }}{{ r.count > 1 ? r.count : '' }}</span>
+                  }
+                </div>
+              }
+            </div>
+          } @else if (m.deletedForEveryone) {
+            <div class="chat-bubble chat-bubble-deleted" [class.mine]="isMine(m)">
+              <ion-icon name="ban-outline"></ion-icon>
+              <span>This message was deleted</span>
+            </div>
+          } @else {
+            <div class="chat-bubble" [class.mine]="isMine(m)" [class.has-media]="!m.viewLimit && ((m.mediaUrl && m.mediaType !== 'audio' && m.mediaType !== 'document') || m.mediaType === 'location')">
+              @if (isStarred(m)) {
+                <ion-icon name="star" class="chat-bubble-star"></ion-icon>
+              }
+              @if (heartPopId === m.id) {
+                <span class="chat-bubble-heart-pop">❤️</span>
+              }
+              @if (m.mediaType === 'location' && m.location) {
+                <div class="chat-location-card" (click)="openLocation(m)">
+                  <div class="chat-location-map">
+                    <div class="chat-location-marker">
+                      <div class="chat-location-pin-head">
+                        <ion-icon name="location"></ion-icon>
+                      </div>
+                      <div class="chat-location-pin-shadow"></div>
+                    </div>
+                  </div>
+                  <div class="chat-location-footer">
+                    <div class="chat-location-text">
+                      <span class="chat-location-title">My Location</span>
+                      <span class="chat-location-sub">{{ m.location.lat.toFixed(4) }}°, {{ m.location.lng.toFixed(4) }}°</span>
+                    </div>
+                    <div class="chat-location-open-btn">
+                      <ion-icon name="navigate-outline"></ion-icon>
+                    </div>
+                  </div>
+                </div>
+              }
+              @if (isLimitedViewRemaining(m)) {
+                <button class="chat-viewonce-bubble" [disabled]="isMine(m)" (click)="openViewOnce(m)">
+                  <ion-icon name="eye-outline"></ion-icon>
+                  <span>{{ isMine(m) ? 'Sent · ' : 'Tap to view · ' }}{{ viewsLeftLabel(m) }}</span>
+                </button>
+              } @else if (m.viewLimit) {
+                <div class="chat-viewonce-bubble opened">
+                  <ion-icon [name]="viewOnceOpenedIcon(m)"></ion-icon>
+                  <span>Opened</span>
+                </div>
+              } @else {
+                @if (m.mediaUrl) {
+                  @if (m.mediaType === 'video') {
+                    <video class="chat-bubble-media" [src]="m.mediaUrl" controls></video>
+                  } @else if (m.mediaType === 'audio') {
+                    <audio class="chat-bubble-audio" [src]="m.mediaUrl" controls></audio>
+                  } @else if (m.mediaType === 'document') {
+                    <a class="chat-bubble-doc" [href]="m.mediaUrl" target="_blank" rel="noopener">
+                      <div class="chat-bubble-doc-icon"><ion-icon name="document-text-outline"></ion-icon></div>
+                      <div class="chat-bubble-doc-info">
+                        <span class="chat-bubble-doc-name">{{ m.mediaName || 'Document' }}</span>
+                        @if (m.mediaSize) {
+                          <span class="chat-bubble-doc-size">{{ formatFileSize(m.mediaSize) }}</span>
+                        }
+                      </div>
+                      <ion-icon name="download-outline" class="chat-bubble-doc-download"></ion-icon>
+                    </a>
+                  } @else {
+                    <img class="chat-bubble-media" [src]="m.mediaUrl" alt="" loading="lazy" />
+                  }
+                }
+                @if (m.text) {
+                  <span class="chat-bubble-text" [innerHTML]="highlightedText(m)"></span>
+                }
+              }
+              <span class="chat-bubble-time">
+                {{ timeLabel(m) }}
+                @if (isMine(m)) {
+                  <ion-icon class="chat-bubble-tick" [class.read]="m.read" [name]="tickIcon(m)"></ion-icon>
+                }
+              </span>
+              @if (reactionGroups(m).length) {
+                <div class="chat-bubble-reactions" (click)="openReactionsSheet(m, $event)" (dblclick)="$event.stopPropagation()">
+                  @for (r of reactionGroups(m); track r.emoji) {
+                    <span class="reaction-badge">{{ r.emoji }}{{ r.count > 1 ? r.count : '' }}</span>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+    }
+
+    @if (otherTyping) {
+      <div class="chat-bubble-row typing-row">
+        <div class="chat-bubble typing-bubble">
+          <span class="typing-bubble-dot"></span>
+          <span class="typing-bubble-dot"></span>
+          <span class="typing-bubble-dot"></span>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- SCROLL TO LATEST -->
+  @if (showScrollFab) {
+    <div class="chat-scroll-fab-wrap" [class.raised]="!!pendingMedia">
+      <button class="chat-scroll-fab" (click)="scrollToBottomFab()">
+        <ion-icon name="chevron-down-outline"></ion-icon>
+        @if (newMessagesCount > 0) {
+          <span class="chat-scroll-badge">{{ newMessagesCount > 9 ? '9+' : newMessagesCount }}</span>
+        }
+      </button>
+    </div>
+  }
+
+  <!-- PENDING ATTACHMENT PREVIEW -->
+  @if (pendingMedia) {
+    <div class="chat-media-preview"
+      [class.uploading]="sending"
+      [class.audio-preview]="pendingMedia.kind === 'audio'"
+      [class.document-preview]="pendingMedia.kind === 'document'">
+      @if (pendingMedia.kind === 'video') {
+        <video [src]="pendingMedia.previewUrl" muted></video>
+      } @else if (pendingMedia.kind === 'audio') {
+        <ion-icon name="mic-outline" class="chat-media-preview-audio-icon"></ion-icon>
+        <audio [src]="pendingMedia.previewUrl" controls></audio>
+      } @else if (pendingMedia.kind === 'document') {
+        <ion-icon name="document-text-outline" class="chat-media-preview-doc-icon"></ion-icon>
+        <div class="chat-media-preview-doc-info">
+          <span class="chat-media-preview-doc-name">{{ pendingMedia.file.name }}</span>
+          <span class="chat-media-preview-doc-size">{{ formatFileSize(pendingMedia.file.size) }}</span>
+        </div>
+      } @else {
+        <img [src]="pendingMedia.previewUrl" alt="" />
+      }
+      <button class="chat-media-preview-remove" [disabled]="sending" (click)="cancelPendingMedia()">
+        <ion-icon name="close-outline"></ion-icon>
+      </button>
+    </div>
+  }
+
+  <!-- INPUT BAR -->
+  @if (recording) {
+    <div class="chat-recording-bar">
+      <button class="chat-record-cancel" (click)="cancelRecording()">
+        <ion-icon name="trash-outline"></ion-icon>
+      </button>
+      <div class="chat-record-indicator">
+        <span class="chat-record-dot"></span>
+        <span class="chat-record-time">{{ formattedRecordingTime }}</span>
+        <span class="chat-record-hint">Recording…</span>
+      </div>
+      <button class="chat-viewlimit-btn" [class.active]="pendingViewLimit > 0"
+        title="Limit how many times this can be opened" (click)="openViewLimitSheet()">
+        <svg class="vl-dial" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <g class="vl-dial-ticks">
+            <line x1="12" y1="1.8" x2="12" y2="4.4"/>
+            <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(30 12 12)"/>
+            <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(60 12 12)"/>
+            <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(90 12 12)"/>
+            <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(120 12 12)"/>
+            <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(150 12 12)"/>
+            <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(180 12 12)"/>
+            <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(210 12 12)"/>
+            <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(240 12 12)"/>
+            <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(270 12 12)"/>
+            <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(300 12 12)"/>
+            <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(330 12 12)"/>
+          </g>
+          <text x="12" y="16.3" text-anchor="middle" class="vl-dial-num">{{ pendingViewLimit > 0 ? pendingViewLimit : 1 }}</text>
+        </svg>
+      </button>
+      <button class="chat-record-stop" (click)="stopRecording()">
+        <ion-icon name="send-outline"></ion-icon>
+      </button>
+    </div>
+  } @else {
+    <div class="chat-input-bar">
+      <input #fileInputEl class="chat-file-input" type="file" accept="image/*,video/*" (change)="onFileSelected($event)" />
+      <ion-icon name="attach-outline" class="chat-attach-btn" (click)="openAttachSheet()"></ion-icon>
+      <input class="chat-input" type="text" [placeholder]="pendingMedia ? 'Add a caption…' : 'Type a message…'"
+        [(ngModel)]="draft" (ngModelChange)="onDraftChange()" (keyup.enter)="send()" />
+      <button class="chat-viewlimit-btn" [class.active]="pendingViewLimit > 0" [disabled]="sending"
+        title="Limit how many times this can be opened" (click)="openViewLimitSheet()">
+        <svg class="vl-dial" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <g class="vl-dial-ticks">
+            <line x1="12" y1="1.8" x2="12" y2="4.4"/>
+            <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(30 12 12)"/>
+            <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(60 12 12)"/>
+            <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(90 12 12)"/>
+            <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(120 12 12)"/>
+            <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(150 12 12)"/>
+            <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(180 12 12)"/>
+            <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(210 12 12)"/>
+            <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(240 12 12)"/>
+            <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(270 12 12)"/>
+            <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(300 12 12)"/>
+            <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(330 12 12)"/>
+          </g>
+          <text x="12" y="16.3" text-anchor="middle" class="vl-dial-num">{{ pendingViewLimit > 0 ? pendingViewLimit : 1 }}</text>
+        </svg>
+      </button>
+      @if (draft.trim() || pendingMedia) {
+        <button class="chat-send-btn" [class.sending]="sending" [disabled]="sending" (click)="send()">
+          <ion-icon name="send-outline"></ion-icon>
+        </button>
+      } @else {
+        <ion-icon name="mic-outline" class="chat-attach-btn chat-mic-btn" (click)="startRecording()"></ion-icon>
+      }
+    </div>
+  }
+
+  <!-- ATTACHMENT PICKER SHEET -->
+  <div class="picker-backdrop" [class.visible]="attachSheetOpen" (click)="closeAttachSheet()"></div>
+  <div class="picker-sheet" [class.open]="attachSheetOpen">
+    <p class="ps-title">Add to chat</p>
+    <button class="ps-item" (click)="takePhoto()">
+      <div class="ps-icon-wrap cam-color"><ion-icon name="camera-outline"></ion-icon></div>
+      <span>Take Photo</span>
+      <ion-icon name="chevron-forward-outline" class="ps-arrow"></ion-icon>
+    </button>
+    <button class="ps-item" (click)="recordVideo()">
+      <div class="ps-icon-wrap vid-color"><ion-icon name="videocam-outline"></ion-icon></div>
+      <span>Record Video</span>
+      <ion-icon name="chevron-forward-outline" class="ps-arrow"></ion-icon>
+    </button>
+    <button class="ps-item" (click)="chooseFromGallery()">
+      <div class="ps-icon-wrap gal-color"><ion-icon name="images-outline"></ion-icon></div>
+      <span>Choose from Gallery</span>
+      <ion-icon name="chevron-forward-outline" class="ps-arrow"></ion-icon>
+    </button>
+    <button class="ps-item" (click)="chooseDocument()">
+      <div class="ps-icon-wrap doc-color"><ion-icon name="document-text-outline"></ion-icon></div>
+      <span>Document</span>
+      <ion-icon name="chevron-forward-outline" class="ps-arrow"></ion-icon>
+    </button>
+    <button class="ps-item" (click)="shareLocation()">
+      <div class="ps-icon-wrap loc-color"><ion-icon name="location-outline"></ion-icon></div>
+      <span>Location</span>
+      <ion-icon name="chevron-forward-outline" class="ps-arrow"></ion-icon>
+    </button>
+    <button class="ps-cancel" (click)="closeAttachSheet()">Cancel</button>
+  </div>
+
+  <!-- MESSAGE ACTION SHEET (long-press / right-click) -->
+  @if (contextMenu || contextMenuClosing) {
+    <div class="picker-backdrop" [class.visible]="!contextMenuClosing" (click)="closeMessageActions()"></div>
+    <div class="msg-action-sheet open" [class.closing]="contextMenuClosing">
+      @if (contextMenu) {
+        <div class="mas-reactions">
+          @for (emoji of quickReactions; track emoji) {
+            <button class="mas-reaction-btn" [class.active]="myReaction(contextMenu.message) === emoji" (click)="toggleReaction(contextMenu.message, emoji)">{{ emoji }}</button>
+          }
+          <button class="mas-reaction-btn mas-reaction-more" [class.active]="emojiPickerOpen" (click)="openEmojiPicker()" aria-label="More reactions">
+            <ion-icon name="add-outline"></ion-icon>
+          </button>
+        </div>
+        @if (emojiPickerOpen) {
+          <div class="mas-emoji-grid">
+            @for (emoji of moreEmojis; track emoji) {
+              <button class="mas-emoji-grid-btn" [class.active]="myReaction(contextMenu.message) === emoji" (click)="toggleReaction(contextMenu.message, emoji)">{{ emoji }}</button>
+            }
+          </div>
+        }
+        <button class="mas-item" (click)="toggleStar(contextMenu.message)">
+          <ion-icon [name]="isStarred(contextMenu.message) ? 'star' : 'star-outline'"></ion-icon>
+          <span>{{ isStarred(contextMenu.message) ? 'Unstar' : 'Star' }}</span>
+        </button>
+        @if (contextMenu.message.text) {
+          <button class="mas-item" (click)="copyText(contextMenu.message)">
+            <ion-icon name="copy-outline"></ion-icon><span>Copy</span>
+          </button>
+        }
+        <button class="mas-item" (click)="enterSelectionMode(contextMenu.message)">
+          <ion-icon name="checkmark-circle"></ion-icon><span>Select</span>
+        </button>
+        <button class="mas-item danger" (click)="deleteMessage(contextMenu.message)">
+          <ion-icon name="trash-outline"></ion-icon><span>Delete</span>
+        </button>
+      }
+      <button class="mas-cancel" (click)="closeMessageActions()">Cancel</button>
+    </div>
+  }
+
+  <!-- GENERIC CONFIRM SHEET -->
+  @if (confirmDialog || confirmDialogClosing) {
+    <div class="picker-backdrop" [class.visible]="!confirmDialogClosing" (click)="closeConfirm()"></div>
+    <div class="confirm-sheet open" [class.closing]="confirmDialogClosing">
+      @if (confirmDialog) {
+        <p class="cs-title">{{ confirmDialog.title }}</p>
+        @if (confirmDialog.message) {
+          <p class="cs-message">{{ confirmDialog.message }}</p>
+        }
+        @for (action of confirmDialog.actions; track action.label) {
+          <button class="cs-action" [class.danger]="action.danger" (click)="runConfirmAction(action)">{{ action.label }}</button>
+        }
+      }
+    </div>
+  }
+
+  <!-- ANIMATED OPTION SHEET (disappearing-messages timer / view-limit count) -->
+  @if (optionSheet || optionSheetClosing) {
+    <div class="picker-backdrop" [class.visible]="!optionSheetClosing" (click)="closeOptionSheet()"></div>
+    <div class="option-sheet open" [class.closing]="optionSheetClosing">
+      @if (optionSheet) {
+        <div class="os-icon-wrap">
+          @if (optionSheet.icon === 'dial') {
+            <svg class="vl-dial" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+              <g class="vl-dial-ticks">
+                <line x1="12" y1="1.8" x2="12" y2="4.4"/>
+                <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(30 12 12)"/>
+                <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(60 12 12)"/>
+                <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(90 12 12)"/>
+                <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(120 12 12)"/>
+                <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(150 12 12)"/>
+                <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(180 12 12)"/>
+                <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(210 12 12)"/>
+                <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(240 12 12)"/>
+                <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(270 12 12)"/>
+                <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(300 12 12)"/>
+                <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(330 12 12)"/>
+              </g>
+              <text x="12" y="16.3" text-anchor="middle" class="vl-dial-num">{{ optionSheet.current > 0 ? optionSheet.current : 1 }}</text>
+            </svg>
+          } @else {
+            <ion-icon [name]="optionSheet.icon"></ion-icon>
+          }
+        </div>
+        <p class="os-title">{{ optionSheet.title }}</p>
+        <p class="os-message">{{ optionSheet.message }}</p>
+        <div class="os-options">
+          @for (opt of optionSheet.options; track opt.value; let i = $index) {
+            <button class="os-option"
+              [class.selected]="opt.value === optionSheet.current"
+              [class.picked]="opt.value === justPickedValue"
+              [style.animation-delay.ms]="i * 50"
+              (click)="selectOption(opt.value)">
+              <span class="os-option-icon">
+                @if (opt.icon === 'dial') {
+                  <svg class="vl-dial" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                    <g class="vl-dial-ticks">
+                      <line x1="12" y1="1.8" x2="12" y2="4.4"/>
+                      <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(30 12 12)"/>
+                      <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(60 12 12)"/>
+                      <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(90 12 12)"/>
+                      <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(120 12 12)"/>
+                      <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(150 12 12)"/>
+                      <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(180 12 12)"/>
+                      <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(210 12 12)"/>
+                      <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(240 12 12)"/>
+                      <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(270 12 12)"/>
+                      <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(300 12 12)"/>
+                      <line x1="12" y1="1.8" x2="12" y2="4.4" transform="rotate(330 12 12)"/>
+                    </g>
+                    <text x="12" y="16.3" text-anchor="middle" class="vl-dial-num">{{ opt.value || 1 }}</text>
+                  </svg>
+                } @else {
+                  <ion-icon [name]="opt.icon"></ion-icon>
+                }
+              </span>
+              <span class="os-option-label">{{ opt.label }}</span>
+              <ion-icon class="os-option-check" name="checkmark-circle"></ion-icon>
+            </button>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  <!-- STARRED MESSAGES SHEET -->
+  @if (starredSheetOpen || starredSheetClosing) {
+    <div class="picker-backdrop" [class.visible]="!starredSheetClosing" (click)="closeStarredSheet()"></div>
+    <div class="starred-sheet open" [class.closing]="starredSheetClosing">
+      <div class="starred-sheet-header">
+        <p class="starred-sheet-title">Starred Messages</p>
+        <ion-icon name="close-outline" (click)="closeStarredSheet()"></ion-icon>
+      </div>
+      <div class="starred-sheet-list">
+        @if (!starredMessages.length) {
+          <div class="starred-sheet-empty">
+            <ion-icon name="star-outline"></ion-icon>
+            <span>No starred messages yet</span>
+          </div>
+        } @else {
+          @for (m of starredMessages; track m.id) {
+            <button class="starred-item" (click)="jumpToMessage(m)">
+              <div class="starred-item-info">
+                <span class="starred-item-sender">{{ isMine(m) ? 'You' : otherName }}</span>
+                <span class="starred-item-text">{{ messagePreview(m) }}</span>
+              </div>
+              <span class="starred-item-time">{{ timeLabel(m) }}</span>
+            </button>
+          }
+        }
+      </div>
+    </div>
+  }
+
+  <!-- CONTACT INFO SHEET -->
+  @if (contactInfoOpen || contactInfoClosing) {
+    <div class="picker-backdrop" [class.visible]="!contactInfoClosing" (click)="closeContactInfo()"></div>
+    <div class="contact-info-sheet open" [class.closing]="contactInfoClosing">
+      <div class="cis-avatar" [ngStyle]="otherAvatarStyle"><span>{{ otherInitials }}</span></div>
+      <p class="cis-name">
+        {{ otherName }}
+        @if (isSupportChat) {
+          <ion-icon name="headset-outline" class="nav-support-badge"></ion-icon>
+        }
+      </p>
+      @if (otherEmail) {
+        <p class="cis-email">{{ otherEmail }}</p>
+      }
+      <p class="cis-status">{{ isOtherOnline ? 'Online' : 'Offline' }}</p>
+      <button class="cis-close" (click)="closeContactInfo()">Close</button>
+    </div>
+  }
+
+  <!-- REACTIONS SHEET ("who reacted") -->
+  @if (reactionsSheetMessage || reactionsSheetClosing) {
+    <div class="picker-backdrop" [class.visible]="!reactionsSheetClosing" (click)="closeReactionsSheet()"></div>
+    <div class="reactions-sheet open" [class.closing]="reactionsSheetClosing">
+      <div class="reactions-sheet-header">
+        <p class="reactions-sheet-title">Reactions</p>
+        <ion-icon name="close-outline" (click)="closeReactionsSheet()"></ion-icon>
+      </div>
+      <div class="reactions-sheet-list">
+        @if (reactionsSheetMessage) {
+          @for (r of reactionDetails(reactionsSheetMessage); track r.uid; let i = $index) {
+            <div class="reactions-sheet-item" [class.removable]="r.uid === myUid" [style.animation-delay.ms]="i * 40"
+              (click)="r.uid === myUid ? removeReactionFromSheet(reactionsSheetMessage, r.emoji) : null">
+              <span class="reactions-sheet-emoji">{{ r.emoji }}</span>
+              <span class="reactions-sheet-name">{{ r.name }}</span>
+              @if (r.uid === myUid) {
+                <span class="reactions-sheet-remove">Tap to remove</span>
+              }
+            </div>
+          }
+        }
+      </div>
+    </div>
+  }
+
+  <!-- VIEW-ONCE FULL-SCREEN VIEWER -->
+  @if (viewOnceViewer) {
+    <div class="viewonce-overlay" (click)="closeViewOnceViewer()">
+      <button class="viewonce-close" (click)="closeViewOnceViewer()">
+        <ion-icon name="close-outline"></ion-icon>
+      </button>
+      <div class="viewonce-content" (click)="$event.stopPropagation()">
+        @if (viewOnceViewer.message.mediaUrl) {
+          @if (viewOnceViewer.message.mediaType === 'video') {
+            <video [src]="viewOnceViewer.message.mediaUrl" controls autoplay></video>
+          } @else if (viewOnceViewer.message.mediaType === 'audio') {
+            <div class="viewonce-audio">
+              <ion-icon name="mic-outline"></ion-icon>
+              <audio [src]="viewOnceViewer.message.mediaUrl" controls autoplay></audio>
+            </div>
+          } @else if (viewOnceViewer.message.mediaType === 'document') {
+            <a class="chat-bubble-doc" [href]="viewOnceViewer.message.mediaUrl" target="_blank" rel="noopener">
+              <div class="chat-bubble-doc-icon"><ion-icon name="document-text-outline"></ion-icon></div>
+              <div class="chat-bubble-doc-info">
+                <span class="chat-bubble-doc-name">{{ viewOnceViewer.message.mediaName || 'Document' }}</span>
+                @if (viewOnceViewer.message.mediaSize) {
+                  <span class="chat-bubble-doc-size">{{ formatFileSize(viewOnceViewer.message.mediaSize) }}</span>
+                }
+              </div>
+              <ion-icon name="download-outline" class="chat-bubble-doc-download"></ion-icon>
+            </a>
+          } @else {
+            <img [src]="viewOnceViewer.message.mediaUrl" alt="" />
+          }
+          @if (viewOnceViewer.message.text) {
+            <p class="viewonce-caption">{{ viewOnceViewer.message.text }}</p>
+          }
+        } @else {
+          <p class="viewonce-text">{{ viewOnceViewer.message.text }}</p>
+        }
+      </div>
+    </div>
+  }
+
+</div>

@@ -1,0 +1,35 @@
+<ion-content [fullscreen]="true" class="bg">
+
+  <!-- Skip button -->
+  @if (!isFinished) {
+  <div class="skip" (click)="skip()">SKIP</div>
+  }
+
+  <!-- Center content -->
+  <div class="centerBox">
+    <div class="circle">
+      <h1>LUXE</h1>
+      <div class="underline"></div>
+    </div>
+
+    <p class="tagline">
+      <i>
+        Curating excellence for the <br />
+        modern lifestyle.
+      </i>
+    </p>
+  </div>
+
+  <!-- Bottom loader -->
+  <div class="loaderBox">
+    <div class="topRow">
+      <span>INITIALIZING</span>
+      <span>{{ progress }}%</span>
+    </div>
+
+    <div class="progressBar">
+      <div class="progress" [style.width.%]="progress"></div>
+    </div>
+  </div>
+
+</ion-content>

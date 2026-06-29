@@ -1,0 +1,259 @@
+<ion-content [fullscreen]="true" (ionScroll)="onScroll($event)" [scrollEvents]="true">
+  <div class="main">
+
+    <!-- NAVBAR -->
+    <div class="navbar" [class.scrolled]="isScrolled">
+      <div class="nav-top">
+        <button class="back-btn" (click)="goBack()" aria-label="Go back">
+          <ion-icon name="arrow-back-outline"></ion-icon>
+        </button>
+        <div class="nav-center">
+          <ion-icon name="bag-handle" class="bag-icon"></ion-icon>
+          <span class="logo">LUXE</span>
+        </div>
+        <div class="nav-right">
+          <div class="header-cart-badge" [class.has-items]="cartItems.length > 0">
+            <ion-icon name="cart-outline"></ion-icon>
+            @if (cartItems.length > 0) {
+              <span class="hcb-count">{{ cartItems.length }}</span>
+            }
+          </div>
+        
+        </div>
+      </div>
+      <!-- STEP PROGRESS BAR -->
+      <div class="step-pills">
+        @for (step of steps; track step; let i = $index; let last = $last) {
+          <div class="step-pill"
+            [class.active]="currentStep === i + 1"
+            [class.done]="currentStep > i + 1"
+            [class.locked]="currentStep < i + 1"
+            [class.clickable]="i > 0 && cartItems.length > 0"
+            (click)="goToStep(i)">
+            <div class="sp-circle">
+              @if (currentStep > i + 1) {
+                <ion-icon name="checkmark-outline"></ion-icon>
+              } @else {
+                <ion-icon [name]="stepIcons[i]"></ion-icon>
+              }
+            </div>
+            <span class="sp-label">{{ step }}</span>
+          </div>
+          @if (!last) {
+            <div class="sp-connector">
+              <div class="sp-fill" [class.filled]="currentStep > i + 1"></div>
+            </div>
+          }
+        }
+      </div>
+    </div>
+
+    <!-- PAGE BODY -->
+    <div class="page-body">
+
+      <div class="section-header">
+        <span class="section-title">My Cart</span>
+        <span class="item-count">{{ cartItems.length }} items</span>
+      </div>
+
+      <!-- EMPTY STATE -->
+      @if (cartItems.length === 0) {
+      <div class="empty-state">
+        <div class="es-illustration">
+          <div class="es-ring r1"></div>
+          <div class="es-ring r2"></div>
+          <div class="es-ring r3"></div>
+          <div class="es-icon-wrap">
+            <ion-icon name="cart" class="es-main-icon"></ion-icon>
+          </div>
+          <div class="es-float f1"><ion-icon name="pricetag-outline"></ion-icon></div>
+          <div class="es-float f2"><ion-icon name="heart"></ion-icon></div>
+          <div class="es-float f3"><ion-icon name="bag-handle"></ion-icon></div>
+          <div class="es-float f4"><ion-icon name="cart"></ion-icon></div>
+        </div>
+        <h2 class="es-title">Your cart is empty</h2>
+        <p class="es-sub">Looks like you haven't added<br>anything yet</p>
+        <button class="es-cta" (click)="navigate('/explore1')">
+          <ion-icon name="compass"></ion-icon>
+          Browse Products
+        </button>
+      </div>
+      }
+
+      <!-- TWO-COLUMN LAYOUT -->
+      @if (cartItems.length > 0) {
+      <div class="cart-layout">
+
+        <!-- LEFT: CART ITEMS -->
+        <div class="cart-left">
+          <div class="cart-list">
+            @let displayed = cartItems | search : searchQuery : ['name', 'brand'];
+            @if (displayed.length === 0 && searchQuery) {
+            <div class="empty-state" style="padding: 2rem 1rem; text-align: center;">
+              <ion-icon name="search-outline" style="font-size: 2.5rem; color: #ccc;"></ion-icon>
+              <p style="color: #888; margin-top: 0.5rem;">No items match "{{ searchQuery }}"</p>
+              <button class="es-cta" (click)="searchQuery = ''">Clear Search</button>
+            </div>
+            }
+            @for(item of displayed; track item){
+            <div class="cart-item" [class.removing]="item.removing" [class.adding]="item.adding">
+              <div class="item-img-wrap">
+                <img [src]="item.image" [alt]="item.name" />
+                @if (item.badge) {
+                <span class="item-badge">{{ item.badge }}</span>
+                }
+              </div>
+
+              <div class="item-info">
+                <span class="item-brand">{{ item.brand }}</span>
+                <h3 class="item-name">{{ item.name }}</h3>
+                <div class="item-meta">
+                  <span class="meta-pill">{{ item.size }}</span>
+                  <span class="meta-pill color-pill">
+                    <span class="color-dot" [style.background]="item.color === 'Default' ? '#aaa' : item.color"></span>
+                  </span>
+                </div>
+                <div class="item-row">
+                  <div class="qty-stepper">
+                    <button class="qty-btn" (click)="decQty(cartIndex(item))">−</button>
+                    <span class="qty-val">{{ item.qty }}</span>
+                    <button class="qty-btn" (click)="incQty(cartIndex(item))">+</button>
+                  </div>
+                  <div class="item-price-col">
+                    <span class="item-price">${{ (item.price * item.qty).toFixed(2) }}</span>
+                    @if (item.oldPrice) {
+                    <span class="item-old">${{ item.oldPrice.toFixed(2) }}</span>
+                    }
+                  </div>
+                </div>
+              </div>
+
+              <button class="remove-btn" (click)="removeItem(cartIndex(item))">
+                <ion-icon name="close-outline"></ion-icon>
+              </button>
+            </div>
+            }
+          </div>
+        </div>
+
+        <!-- RIGHT: PROMO + SUMMARY -->
+        <div class="cart-right">
+
+          <div class="promo-wrap">
+            <div class="promo-box">
+              <ion-icon name="pricetag-outline" class="promo-icon"></ion-icon>
+              <input class="promo-input" type="text" placeholder="Promo / Gift code" [(ngModel)]="promoCode" />
+              <button class="promo-apply" (click)="applyPromo()">Apply</button>
+            </div>
+            @if (promoMsg) {
+            <p class="promo-msg" [class.success]="promoSuccess">{{ promoMsg }}</p>
+            }
+          </div>
+
+          <div class="summary-card">
+            <h4 class="summary-title">Order Summary</h4>
+
+            <div class="summary-row">
+              <span>Subtotal</span>
+              <span>${{ subtotal.toFixed(2) }}</span>
+            </div>
+            <div class="summary-row">
+              <span>Shipping</span>
+              <span [class.free]="shipping === 0">{{ shipping === 0 ? 'FREE' : '$' + shipping.toFixed(2) }}</span>
+            </div>
+            @if (discount > 0) {
+            <div class="summary-row discount">
+              <span>Discount</span>
+              <span>−${{ discount.toFixed(2) }}</span>
+            </div>
+            }
+
+            <div class="summary-divider"></div>
+
+            <div class="summary-row total-row">
+              <span>Total</span>
+              <span>${{ total.toFixed(2) }}</span>
+            </div>
+
+            <button class="checkout-btn" (click)="checkout()">
+              <ion-icon name="lock-closed-outline"></ion-icon>
+              Checkout · ${{ total.toFixed(2) }}
+            </button>
+
+            <p class="secure-note">
+              <ion-icon name="shield-checkmark-outline"></ion-icon>
+              Secure & encrypted payment
+            </p>
+          </div>
+
+        </div>
+
+      </div>
+      }
+
+    </div>
+  </div>
+</ion-content>
+
+<!-- OPTIONS BACKDROP -->
+<div class="options-backdrop" [class.visible]="optionsOpen" (click)="closeOptions()"></div>
+
+<!-- SIDE MENU BACKDROP -->
+<div class="side-backdrop" [class.visible]="menuOpen" (click)="closeMenu()"></div>
+<!-- SIDE DRAWER -->
+<div class="side-drawer" [class.open]="menuOpen">
+  <div class="sd-head">
+    @if (userPhoto) {
+      <img class="sd-avatar" [src]="userPhoto" alt="User" />
+    } @else {
+      <div class="sd-avatar sd-avatar-fallback">
+        <ion-icon name="person"></ion-icon>
+      </div>
+    }
+    <div class="sd-user">
+      <p class="sd-name">{{ userName }}</p>
+      <span class="sd-tier"><ion-icon name="diamond-outline"></ion-icon> {{ membershipTier }} Member</span>
+    </div>
+    <button class="sd-close" (click)="closeMenu()"><ion-icon name="close-outline"></ion-icon></button>
+  </div>
+  <div class="sd-nav">
+    <div class="sd-item" (click)="closeMenu(); navigate('/home1')"><ion-icon name="home"></ion-icon><span>Home</span></div>
+    <div class="sd-item" (click)="closeMenu(); navigate('/explore1')"><ion-icon name="compass"></ion-icon><span>Explore</span></div>
+    <div class="sd-item" (click)="closeMenu(); navigate('/favt')"><ion-icon name="heart"></ion-icon><span>Favourites</span></div>
+    <div class="sd-item active" (click)="closeMenu()"><ion-icon name="cart"></ion-icon><span>My Cart</span>@if(cartItems.length > 0){<span class="sd-badge">{{cartItems.length}}</span>}</div>
+    <div class="sd-item" (click)="closeMenu(); navigate('/profile')"><ion-icon name="person"></ion-icon><span>Profile</span></div>
+  </div>
+  <div class="sd-divider"></div>
+  <div class="sd-nav">
+    <div class="sd-item" (click)="closeMenu(); navigate('/order-status')"><ion-icon name="bag-handle"></ion-icon><span>My Orders</span></div>
+    <div class="sd-item" (click)="closeMenu(); navigate(null)"><ion-icon name="help-circle-outline"></ion-icon><span>Help & Support</span></div>
+  </div>
+  <div class="sd-divider"></div>
+  <div class="sd-nav">
+    <div class="sd-item danger" (click)="closeMenu(); navigate('/sign-in')"><ion-icon name="log-out-outline"></ion-icon><span>Sign Out</span></div>
+  </div>
+  <div class="sd-footer"><p class="sd-version">LUXE v2.0 · Premium Fashion</p></div>
+</div>
+
+<!-- ALERT BACKDROP + BUBBLE -->
+@if (alert.visible()) {
+<div class="alert-backdrop" (click)="alert.cancel()"></div>
+<div class="bubble-wrap" [class.is-remove]="alertType === 'remove'">
+  <div class="bubble-icon">
+    <div lottie [options]="robotOptions" class="robot-anim"></div>
+  </div>
+  <div class="bubble-card">
+    <div class="bubble-content">
+      <p class="b-title">{{ alert.title() }}</p>
+      <p class="b-msg">{{ alert.message() }}</p>
+      <div class="b-actions">
+        <button class="btn-no"  (click)="alert.cancel()">No, Cancel</button>
+        <button class="btn-yes" (click)="alert.confirm()">{{ alert.confirmText() }}</button>
+      </div>
+    </div>
+  </div>
+</div>
+}
+
+<!-- FOOTER NAV -->
+<app-navbar></app-navbar>

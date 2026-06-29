@@ -1,0 +1,66 @@
+@if (call) {
+  <div class="call-overlay" [class.video-connected]="call.type === 'video' && call.phase === 'connected'">
+
+    @if (call.type === 'video' && call.phase === 'connected') {
+      <video class="call-remote-video" [srcObject]="call.remoteStream" autoplay playsinline></video>
+      <video class="call-local-video" [class.hidden]="!call.videoEnabled" [srcObject]="call.localStream" autoplay playsinline muted></video>
+    } @else {
+      <div class="call-avatar-glow"></div>
+      <div class="call-avatar" [ngStyle]="avatarStyle">
+        <span>{{ initials }}</span>
+      </div>
+      @if (call.type === 'voice' && call.remoteStream) {
+        <audio [srcObject]="call.remoteStream" autoplay></audio>
+      }
+    }
+
+    <div class="call-info">
+      <span class="call-name">{{ call.otherName }}</span>
+      <span class="call-status">
+        @if (call.phase === 'outgoing') {
+          Calling…
+        } @else if (call.phase === 'incoming') {
+          Incoming {{ call.type }} call
+        } @else {
+          {{ durationLabel }}
+        }
+      </span>
+    </div>
+
+    <div class="call-controls">
+      @if (call.phase === 'incoming') {
+        <button class="call-btn decline" (click)="decline()" aria-label="Decline">
+          <ion-icon name="close-outline"></ion-icon>
+        </button>
+        <button class="call-btn accept" (click)="accept()" aria-label="Accept">
+          <ion-icon name="call"></ion-icon>
+        </button>
+      } @else {
+        @if (call.phase === 'connected') {
+          <button class="call-btn secondary" (click)="toggleMute()" aria-label="Toggle mute">
+            <ion-icon [name]="call.muted ? 'mic-off-outline' : 'mic-outline'"></ion-icon>
+          </button>
+          @if (call.type === 'video') {
+            <button class="call-btn secondary" (click)="toggleVideo()" aria-label="Toggle video">
+              <ion-icon [name]="call.videoEnabled ? 'videocam-outline' : 'videocam-off-outline'"></ion-icon>
+            </button>
+            <button class="call-btn secondary" (click)="switchCamera()" aria-label="Switch camera">
+              <ion-icon name="camera-reverse-outline"></ion-icon>
+            </button>
+          } @else {
+            <button class="call-btn secondary" (click)="toggleSpeaker()" aria-label="Toggle speaker">
+              <ion-icon [name]="speakerOn ? 'volume-high-outline' : 'volume-mute-outline'"></ion-icon>
+            </button>
+          }
+        }
+        <button class="call-btn end" (click)="hangUp()" aria-label="End call">
+          <ion-icon name="call"></ion-icon>
+        </button>
+      }
+    </div>
+  </div>
+}
+
+@if (errorToast) {
+  <div class="call-error-toast">{{ errorToast }}</div>
+}
